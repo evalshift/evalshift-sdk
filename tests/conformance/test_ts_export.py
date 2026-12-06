@@ -29,6 +29,7 @@ EXPECTED_FAMILIES: set[str] = {
     "redaction",
     "requested_tool_calls",
     "sampling",
+    "serialize",
     "store_uri",
     "suite_segments",
     "timestamps",

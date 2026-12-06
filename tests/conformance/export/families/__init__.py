@@ -12,6 +12,7 @@ from tests.conformance.export.families import (  # noqa: F401
     redaction,
     requested_tool_calls,
     sampling,
+    serialize,
     store_uri,
     suite_segments,
     timestamps,
