@@ -1,0 +1,724 @@
+{
+  "family": "store_uri",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "exact",
+  "ordered": false,
+  "functions": {
+    "parse": "evalshift.stores.uri.parse_store_uri(uri): {scheme, bucket, container, prefix}, or ValueError.",
+    "has_unsafe_segment": "evalshift.stores.uri.has_unsafe_segment(path): an empty, '.' or '..' segment (Azure only).",
+    "store_uri_forms": "evalshift.stores.uri.STORE_URI_FORMS: the accepted forms, quoted in the errors."
+  },
+  "cases": [
+    {
+      "id": "store_uri_forms",
+      "fn": "store_uri_forms",
+      "args": {},
+      "expect": "s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_00",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/prefix"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "prefix"
+      }
+    },
+    {
+      "id": "parse_01",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_02",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_03",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/a/b/"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "a/b"
+      }
+    },
+    {
+      "id": "parse_04",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket//a"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "a"
+      }
+    },
+    {
+      "id": "parse_05",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/a//b"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "a//b"
+      }
+    },
+    {
+      "id": "parse_06",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/a/../b"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "a/../b"
+      }
+    },
+    {
+      "id": "parse_07",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/./a"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "./a"
+      }
+    },
+    {
+      "id": "parse_08",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/%2e%2e/a"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "%2e%2e/a"
+      }
+    },
+    {
+      "id": "parse_09",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/pre fix"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "pre fix"
+      }
+    },
+    {
+      "id": "parse_10",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket.with.dots/p"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket.with.dots",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "parse_11",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket:9000/p"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket:9000",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "parse_12",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://Bucket/Prefix"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "Bucket",
+        "container": null,
+        "prefix": "Prefix"
+      }
+    },
+    {
+      "id": "parse_13",
+      "fn": "parse",
+      "args": {
+        "uri": "S3://bucket/p"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "parse_14",
+      "fn": "parse",
+      "args": {
+        "uri": "  s3://bucket/p  "
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "parse_15",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/p#fragment"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "parse_16",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/p\tq"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "pq"
+      }
+    },
+    {
+      "id": "parse_17",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://b\u00fccket/pr\u00e4fix"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "b\u00fccket",
+        "container": null,
+        "prefix": "pr\u00e4fix"
+      }
+    },
+    {
+      "id": "parse_18",
+      "fn": "parse",
+      "args": {
+        "uri": "gs://bucket/prefix"
+      },
+      "expect": {
+        "scheme": "gs",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": "prefix"
+      }
+    },
+    {
+      "id": "parse_19",
+      "fn": "parse",
+      "args": {
+        "uri": "gs://bucket"
+      },
+      "expect": {
+        "scheme": "gs",
+        "bucket": "bucket",
+        "container": null,
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_20",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/prefix"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": "container",
+        "prefix": "prefix"
+      }
+    },
+    {
+      "id": "parse_21",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/a/b/"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": "container",
+        "prefix": "a/b"
+      }
+    },
+    {
+      "id": "parse_22",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": "container",
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_23",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": "container",
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_24",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account//container"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": "container",
+        "prefix": ""
+      }
+    },
+    {
+      "id": "parse_25",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI names no container; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_26",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI names no container; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_27",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/../other"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI has an empty, '.' or '..' segment in its container or prefix, which the Azure client would resolve to another place; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_28",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container//a"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI has an empty, '.' or '..' segment in its container or prefix, which the Azure client would resolve to another place; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_29",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/./a"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI has an empty, '.' or '..' segment in its container or prefix, which the Azure client would resolve to another place; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_30",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/a/.."
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI has an empty, '.' or '..' segment in its container or prefix, which the Azure client would resolve to another place; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_31",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/../container"
+      },
+      "raises": "ValueError",
+      "message": "Azure store URI has an empty, '.' or '..' segment in its container or prefix, which the Azure client would resolve to another place; expected az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_32",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/.container/..a"
+      },
+      "expect": {
+        "scheme": "az",
+        "bucket": "account",
+        "container": ".container",
+        "prefix": "..a"
+      }
+    },
+    {
+      "id": "parse_33",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://user@bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "credentials are not accepted in a store URI; use the provider's credential chain"
+    },
+    {
+      "id": "parse_34",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://key:secret@bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "credentials are not accepted in a store URI; use the provider's credential chain"
+    },
+    {
+      "id": "parse_35",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container/p@x"
+      },
+      "raises": "ValueError",
+      "message": "credentials are not accepted in a store URI; use the provider's credential chain"
+    },
+    {
+      "id": "parse_36",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://bucket/p?versionId=1"
+      },
+      "raises": "ValueError",
+      "message": "query parameters are not accepted in a store URI; use the provider's credential chain"
+    },
+    {
+      "id": "parse_37",
+      "fn": "parse",
+      "args": {
+        "uri": "az://account/container?sv=2026&sig=abc"
+      },
+      "raises": "ValueError",
+      "message": "query parameters are not accepted in a store URI; use the provider's credential chain"
+    },
+    {
+      "id": "parse_38",
+      "fn": "parse",
+      "args": {
+        "uri": "bucket/prefix"
+      },
+      "raises": "ValueError",
+      "message": "store URI has no scheme; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_39",
+      "fn": "parse",
+      "args": {
+        "uri": "/local/path"
+      },
+      "raises": "ValueError",
+      "message": "store URI has no scheme; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_40",
+      "fn": "parse",
+      "args": {
+        "uri": ""
+      },
+      "raises": "ValueError",
+      "message": "store URI has no scheme; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_41",
+      "fn": "parse",
+      "args": {
+        "uri": "   "
+      },
+      "raises": "ValueError",
+      "message": "store URI has no scheme; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_42",
+      "fn": "parse",
+      "args": {
+        "uri": "s3:bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "store URI names no bucket; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_43",
+      "fn": "parse",
+      "args": {
+        "uri": "s3:/bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "store URI names no bucket; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_44",
+      "fn": "parse",
+      "args": {
+        "uri": "s3:///p"
+      },
+      "raises": "ValueError",
+      "message": "store URI names no bucket; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_45",
+      "fn": "parse",
+      "args": {
+        "uri": "ftp://host/p"
+      },
+      "raises": "ValueError",
+      "message": "unsupported store URI scheme 'ftp'; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_46",
+      "fn": "parse",
+      "args": {
+        "uri": "file:///tmp/x"
+      },
+      "raises": "ValueError",
+      "message": "unsupported store URI scheme 'file'; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_47",
+      "fn": "parse",
+      "args": {
+        "uri": "s3a://bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "unsupported store URI scheme 's3a'; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_48",
+      "fn": "parse",
+      "args": {
+        "uri": "https://bucket.s3.amazonaws.com/p"
+      },
+      "raises": "ValueError",
+      "message": "unsupported store URI scheme 'https'; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_49",
+      "fn": "parse",
+      "args": {
+        "uri": "DefaultEndpointsProtocol=https;AccountName=a;AccountKey=k=="
+      },
+      "raises": "ValueError",
+      "message": "store URI has no scheme; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_50",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://[bucket/p"
+      },
+      "raises": "ValueError",
+      "message": "store URI names an invalid bucket or account; accepted forms: s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, az://<account>/<container>/<prefix>"
+    },
+    {
+      "id": "parse_51",
+      "fn": "parse",
+      "args": {
+        "uri": "s3://[::1]/p"
+      },
+      "expect": {
+        "scheme": "s3",
+        "bucket": "[::1]",
+        "container": null,
+        "prefix": "p"
+      }
+    },
+    {
+      "id": "unsafe_00",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": ""
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_01",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a"
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_02",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/b"
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_03",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/b/c"
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_04",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a//b"
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_05",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "/a"
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_06",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/"
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_07",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "./a"
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_08",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/."
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_09",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/.."
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_10",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "../a"
+      },
+      "expect": true
+    },
+    {
+      "id": "unsafe_11",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/.b"
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_12",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/..b"
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_13",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "a/b."
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_14",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": "..."
+      },
+      "expect": false
+    },
+    {
+      "id": "unsafe_15",
+      "fn": "has_unsafe_segment",
+      "args": {
+        "path": ". "
+      },
+      "expect": false
+    }
+  ]
+}
