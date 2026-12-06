@@ -1,0 +1,621 @@
+{
+  "family": "canonical_json",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "canonical_json_text": "json.dumps(json.loads(json_text), sort_keys=True, separators=(',', ':'), default=str, ensure_ascii=False): the text evalshift.trace.serialize.canonical_hash hashes. TypeScript: canonicalJson(JSON.parse(json_text)).",
+    "canonical_hash_text": "evalshift.trace.serialize.canonical_hash(json.loads(json_text)): lowercase hex SHA-256 of the UTF-8 bytes of canonical_json_text."
+  },
+  "cases": [
+    {
+      "id": "text_null",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "null"
+      },
+      "expect": "null"
+    },
+    {
+      "id": "hash_null",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "null"
+      },
+      "expect": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "text_true",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "true"
+      },
+      "expect": "true"
+    },
+    {
+      "id": "hash_true",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "true"
+      },
+      "expect": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    {
+      "id": "text_false",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "false"
+      },
+      "expect": "false"
+    },
+    {
+      "id": "hash_false",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "false"
+      },
+      "expect": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "id": "text_empty_string",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "\"\""
+      },
+      "expect": "\"\""
+    },
+    {
+      "id": "hash_empty_string",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "\"\""
+      },
+      "expect": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "id": "text_empty_object",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{}"
+      },
+      "expect": "{}"
+    },
+    {
+      "id": "hash_empty_object",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{}"
+      },
+      "expect": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "text_empty_array",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "[]"
+      },
+      "expect": "[]"
+    },
+    {
+      "id": "hash_empty_array",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "[]"
+      },
+      "expect": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "text_int_zero",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0"
+      },
+      "expect": "0"
+    },
+    {
+      "id": "hash_int_zero",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0"
+      },
+      "expect": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "id": "text_int_negative",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "-1"
+      },
+      "expect": "-1"
+    },
+    {
+      "id": "hash_int_negative",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "-1"
+      },
+      "expect": "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464"
+    },
+    {
+      "id": "text_int_max_safe",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "9007199254740991"
+      },
+      "expect": "9007199254740991"
+    },
+    {
+      "id": "hash_int_max_safe",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "9007199254740991"
+      },
+      "expect": "f40b423c2dd95ff2b2f027e22208f438cf7242862e5e746860e697308c9add26"
+    },
+    {
+      "id": "text_number_one_point_five",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1.5"
+      },
+      "expect": "1.5"
+    },
+    {
+      "id": "hash_number_one_point_five",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1.5"
+      },
+      "expect": "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+    },
+    {
+      "id": "text_number_tenth",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0.1"
+      },
+      "expect": "0.1"
+    },
+    {
+      "id": "hash_number_tenth",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0.1"
+      },
+      "expect": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    {
+      "id": "text_number_1e_minus_4",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0.0001"
+      },
+      "expect": "0.0001"
+    },
+    {
+      "id": "hash_number_1e_minus_4",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0.0001"
+      },
+      "expect": "e539aebac7fd2ed8aba8854fedeaa65436962f8ee1c82341b394698f085b6496"
+    },
+    {
+      "id": "text_number_1e_minus_5",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0.00001"
+      },
+      "expect": "1e-05"
+    },
+    {
+      "id": "hash_number_1e_minus_5",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0.00001"
+      },
+      "expect": "5a9530d3c6d5faad6ba8afe16fb8e438df23865128370b2ec14ef622bb5f2ec9"
+    },
+    {
+      "id": "text_number_1_5e_minus_5",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0.000015"
+      },
+      "expect": "1.5e-05"
+    },
+    {
+      "id": "hash_number_1_5e_minus_5",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0.000015"
+      },
+      "expect": "0216a784d21a97b5adc7088ce26634518426f7ad52bc3e21ef1f9ded1dbfda00"
+    },
+    {
+      "id": "text_number_1e_minus_6",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "0.000001"
+      },
+      "expect": "1e-06"
+    },
+    {
+      "id": "hash_number_1e_minus_6",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "0.000001"
+      },
+      "expect": "1187132475a4431d8ce6b306fecd75b877993db3279c7769716dacb5ed57e6b7"
+    },
+    {
+      "id": "text_number_1e_minus_7",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1e-7"
+      },
+      "expect": "1e-07"
+    },
+    {
+      "id": "hash_number_1e_minus_7",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1e-7"
+      },
+      "expect": "e485fac25775a7da830698e7daac582737fc8b43ba4b351467a16cf8ed83122a"
+    },
+    {
+      "id": "text_number_1_5e_minus_10",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1.5e-10"
+      },
+      "expect": "1.5e-10"
+    },
+    {
+      "id": "hash_number_1_5e_minus_10",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1.5e-10"
+      },
+      "expect": "34a63020a470f9ae5ef4d8a545d3bca2b7f364e6452cc5c9396afb7896654c0e"
+    },
+    {
+      "id": "text_number_min_subnormal",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "5e-324"
+      },
+      "expect": "5e-324"
+    },
+    {
+      "id": "hash_number_min_subnormal",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "5e-324"
+      },
+      "expect": "c46e7ca1be4c8734f373a56530787288fa2058d73d07855e9247e949f811a42a"
+    },
+    {
+      "id": "text_number_1e15",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1000000000000000"
+      },
+      "expect": "1000000000000000"
+    },
+    {
+      "id": "hash_number_1e15",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1000000000000000"
+      },
+      "expect": "6a4ef24cb01aa0e97da4186c067128b828532db703db8872fa736a0cc0b363b1"
+    },
+    {
+      "id": "text_number_1e16_integer_digits",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "10000000000000000"
+      },
+      "expect": "10000000000000000"
+    },
+    {
+      "id": "hash_number_1e16_integer_digits",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "10000000000000000"
+      },
+      "expect": "139eb393675707818651f879828a526159209ca3ad3b2f94f9f8ec8c4fb5e610"
+    },
+    {
+      "id": "text_number_above_safe_integer_digits",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "123456789012345680"
+      },
+      "expect": "123456789012345680"
+    },
+    {
+      "id": "hash_number_above_safe_integer_digits",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "123456789012345680"
+      },
+      "expect": "cacd989cf0de8a186dab6056e52d1a82766df7b79437a91727024b2d811d2c0c"
+    },
+    {
+      "id": "text_number_1e20_integer_digits",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "100000000000000000000"
+      },
+      "expect": "100000000000000000000"
+    },
+    {
+      "id": "hash_number_1e20_integer_digits",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "100000000000000000000"
+      },
+      "expect": "c344e9487bfbd5c4e03c9fb90d62a5dde5e00b54d55c46e9f4a803aea162b80c"
+    },
+    {
+      "id": "text_number_1e21",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1e+21"
+      },
+      "expect": "1e+21"
+    },
+    {
+      "id": "hash_number_1e21",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1e+21"
+      },
+      "expect": "241c4643fa70b1dcde1205b71be4e3bebb17e9f880c8e1a33d0ead6c27271d3c"
+    },
+    {
+      "id": "text_number_1_5e300",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1.5e+300"
+      },
+      "expect": "1.5e+300"
+    },
+    {
+      "id": "hash_number_1_5e300",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1.5e+300"
+      },
+      "expect": "ba5b9d007ed3bac3aed4e53fff4395ec6e034ab008e90969287e3b8860c31b12"
+    },
+    {
+      "id": "text_number_max_double",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "1.7976931348623157e+308"
+      },
+      "expect": "1.7976931348623157e+308"
+    },
+    {
+      "id": "hash_number_max_double",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "1.7976931348623157e+308"
+      },
+      "expect": "c2784e1abd6317452708f3fbf9641c16b959561bc621a1d408c23a20aa2cb585"
+    },
+    {
+      "id": "text_number_negative_fraction",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "-2.5"
+      },
+      "expect": "-2.5"
+    },
+    {
+      "id": "hash_number_negative_fraction",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "-2.5"
+      },
+      "expect": "20fb508cd069b7fbaf72c798394a7995c9a3ded09ccf19a294fdb9415fd03317"
+    },
+    {
+      "id": "text_keys_sorted",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"b\":1,\"a\":2,\"c\":3}"
+      },
+      "expect": "{\"a\":2,\"b\":1,\"c\":3}"
+    },
+    {
+      "id": "hash_keys_sorted",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"b\":1,\"a\":2,\"c\":3}"
+      },
+      "expect": "e145110e712e3ed0a6b233551b27a90aa39b4c93ed67e111ba2002d16e5ed1fa"
+    },
+    {
+      "id": "text_keys_sorted_nested",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"z\":{\"b\":1,\"a\":2},\"a\":[{\"d\":1,\"c\":2}]}"
+      },
+      "expect": "{\"a\":[{\"c\":2,\"d\":1}],\"z\":{\"a\":2,\"b\":1}}"
+    },
+    {
+      "id": "hash_keys_sorted_nested",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"z\":{\"b\":1,\"a\":2},\"a\":[{\"d\":1,\"c\":2}]}"
+      },
+      "expect": "30c7456111a655707102c6d377ea8f955daa1e943d1de97412564a9f2336124c"
+    },
+    {
+      "id": "text_keys_integer_like_sort_as_text",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"10\":1,\"2\":2,\"1\":3}"
+      },
+      "expect": "{\"1\":3,\"10\":1,\"2\":2}"
+    },
+    {
+      "id": "hash_keys_integer_like_sort_as_text",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"10\":1,\"2\":2,\"1\":3}"
+      },
+      "expect": "5e4291a72609c36fbe21976831a8fbd154d33f0dca203f915b6fa21e965acdc9"
+    },
+    {
+      "id": "text_keys_uppercase_before_lowercase",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"a\":1,\"B\":2,\"A\":3,\"b\":4}"
+      },
+      "expect": "{\"A\":3,\"B\":2,\"a\":1,\"b\":4}"
+    },
+    {
+      "id": "hash_keys_uppercase_before_lowercase",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"a\":1,\"B\":2,\"A\":3,\"b\":4}"
+      },
+      "expect": "a93d8dc2f979a49987bb73d7ff1a501f0230ac1581123101c6ac8aca4d51fbd6"
+    },
+    {
+      "id": "text_keys_prefix_order",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"ab\":1,\"a\":2,\"\":3}"
+      },
+      "expect": "{\"\":3,\"a\":2,\"ab\":1}"
+    },
+    {
+      "id": "hash_keys_prefix_order",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"ab\":1,\"a\":2,\"\":3}"
+      },
+      "expect": "f7c822ad8e8a17f47959dac9f7e1f4368bdd1d91df2bf4775b803230904bb635"
+    },
+    {
+      "id": "text_keys_astral_after_bmp",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"\ud83d\ude00\":1,\"\uffff\":2,\"\ue000\":3}"
+      },
+      "expect": "{\"\ue000\":3,\"\uffff\":2,\"\ud83d\ude00\":1}"
+    },
+    {
+      "id": "hash_keys_astral_after_bmp",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"\ud83d\ude00\":1,\"\uffff\":2,\"\ue000\":3}"
+      },
+      "expect": "93b2a58df018a6988806462a306794c62e9c06b864ae85f32f0553ff05e518e5"
+    },
+    {
+      "id": "text_array_order_kept",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "[3,1,2]"
+      },
+      "expect": "[3,1,2]"
+    },
+    {
+      "id": "hash_array_order_kept",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "[3,1,2]"
+      },
+      "expect": "51bda7ab4e44726cde71fcb6e4b515357059bb6b6dd5146d1fc50f73f11678c6"
+    },
+    {
+      "id": "text_string_unicode_raw",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "\"h\u00e9llo \u4e16\u754c \ud83d\ude00\""
+      },
+      "expect": "\"h\u00e9llo \u4e16\u754c \ud83d\ude00\""
+    },
+    {
+      "id": "hash_string_unicode_raw",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "\"h\u00e9llo \u4e16\u754c \ud83d\ude00\""
+      },
+      "expect": "28a08fde0f4c6b7cf20434a7a60602b91e9fca696a071837df6250566fc0f36e"
+    },
+    {
+      "id": "text_string_escapes",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "\"quote\\\" backslash\\\\ slash/ tab\\t newline\\n return\\r\""
+      },
+      "expect": "\"quote\\\" backslash\\\\ slash/ tab\\t newline\\n return\\r\""
+    },
+    {
+      "id": "hash_string_escapes",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "\"quote\\\" backslash\\\\ slash/ tab\\t newline\\n return\\r\""
+      },
+      "expect": "aee3a7ee7c24ac90b1015c55de037b490f17a3fbc33a4509c8b866f0d51c9c3a"
+    },
+    {
+      "id": "text_string_control_chars",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "\"\\u0000\\u0001\\u001f\\b\\f\""
+      },
+      "expect": "\"\\u0000\\u0001\\u001f\\b\\f\""
+    },
+    {
+      "id": "hash_string_control_chars",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "\"\\u0000\\u0001\\u001f\\b\\f\""
+      },
+      "expect": "7719a59428e59be68c223b9c5d011686b833ecd5469ef40837120522447a3790"
+    },
+    {
+      "id": "text_string_del_and_separators",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "\"\u007f\u2028\u2029\""
+      },
+      "expect": "\"\u007f\u2028\u2029\""
+    },
+    {
+      "id": "hash_string_del_and_separators",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "\"\u007f\u2028\u2029\""
+      },
+      "expect": "95df0b63167be5cce73c768a4dd6b0005aa196870fdc24ca85e0a03c1dd7a6c0"
+    },
+    {
+      "id": "text_nested_mixed",
+      "fn": "canonical_json_text",
+      "args": {
+        "json_text": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"n\":2,\"ok\":true,\"x\":null}"
+      },
+      "expect": "{\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"n\":2,\"ok\":true,\"x\":null}"
+    },
+    {
+      "id": "hash_nested_mixed",
+      "fn": "canonical_hash_text",
+      "args": {
+        "json_text": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"n\":2,\"ok\":true,\"x\":null}"
+      },
+      "expect": "99540366caee844431bb98960024391d6d3fcc972f19c67298a97d50680df78b"
+    }
+  ]
+}

@@ -19,7 +19,11 @@ from tests.conformance.export.core import FAMILIES, OUT_DIR
 from tests.conformance.export.js_json import MAX_SAFE_INTEGER, Opaque, encode
 from tests.conformance.export.pytests import python_tests
 
-EXPECTED_FAMILIES: set[str] = set()
+EXPECTED_FAMILIES: set[str] = {
+    "canonical_json",
+    "fingerprints",
+    "normalize_tools",
+}
 
 
 def test_committed_export_is_fresh() -> None:
