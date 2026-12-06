@@ -5,10 +5,13 @@
   "encoding": "js_json/1",
   "families": [
     "canonical_json",
+    "conversation_dirs",
     "fingerprints",
     "generation_config",
     "normalize_tools",
-    "requested_tool_calls"
+    "redaction",
+    "requested_tool_calls",
+    "sampling"
   ],
   "python_test_count": 785
 }

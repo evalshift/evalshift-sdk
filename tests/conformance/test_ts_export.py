@@ -21,10 +21,13 @@ from tests.conformance.export.pytests import python_tests
 
 EXPECTED_FAMILIES: set[str] = {
     "canonical_json",
+    "conversation_dirs",
     "fingerprints",
     "generation_config",
     "normalize_tools",
+    "redaction",
     "requested_tool_calls",
+    "sampling",
 }
 
 

@@ -1,0 +1,400 @@
+{
+  "family": "conversation_dirs",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "conversation_dir": "evalshift.sinks._layout.conversation_dir(conversation_id): 'conv_' + the first 16 hex digits of sha256(str(id)).",
+    "is_conversation_dir": "evalshift.sinks._layout.is_conversation_dir(name): whether name is such a folder name.",
+    "resolve_layout_env": "evalshift.sinks._layout.resolve_layout(explicit) with EVALSHIFT_CAPTURE_LAYOUT set to env (null: unset) and no evalshift CLI installed.",
+    "resolve_layout_in_decorator": "the same, inside writing_flat(): what a capture.agent wrapper write resolves.",
+    "relpath": "evalshift.sinks.file.capture_relpath(envelope, layout=layout) for an envelope with this suite, capture_id and conversation_id: the path under captures/, on disk and in a store."
+  },
+  "cases": [
+    {
+      "id": "dir_simple",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": "abc"
+      },
+      "expect": "conv_ba7816bf8f01cfea"
+    },
+    {
+      "id": "dir_empty",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": ""
+      },
+      "expect": "conv_e3b0c44298fc1c14"
+    },
+    {
+      "id": "dir_with_colon",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": "planner:dee6c8bd-1f0a-4c5e-9d2b-000000000001"
+      },
+      "expect": "conv_4cf844940caee981"
+    },
+    {
+      "id": "dir_unicode",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": "\u4f1a\u8bdd-\u00e9-\ud83d\ude00"
+      },
+      "expect": "conv_153a8e26ed07e6b6"
+    },
+    {
+      "id": "dir_with_separators",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": "../../etc/passwd"
+      },
+      "expect": "conv_3754d6cb3a38e118"
+    },
+    {
+      "id": "dir_number",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": 42
+      },
+      "expect": "conv_73475cb40a568e8d"
+    },
+    {
+      "id": "dir_true",
+      "fn": "conversation_dir",
+      "args": {
+        "conversation_id": true
+      },
+      "expect": "conv_3cbc87c7681f34db",
+      "portable": false,
+      "note": "str(True) is 'True' in Python; String(true) is 'true' in JavaScript."
+    },
+    {
+      "id": "is_dir_valid",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789abcdef"
+      },
+      "expect": true
+    },
+    {
+      "id": "is_dir_uppercase_hex",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789ABCDEF"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_fifteen_digits",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789abcde"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_seventeen_digits",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789abcdef0"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_not_hex",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789abcdeg"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_trailing_newline",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_0123456789abcdef\n"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_prefix_only",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "conv_"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_other_prefix",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": "cap_0123456789abcdef"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_leading_space",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": " conv_0123456789abcdef"
+      },
+      "expect": false
+    },
+    {
+      "id": "is_dir_empty",
+      "fn": "is_conversation_dir",
+      "args": {
+        "name": ""
+      },
+      "expect": false
+    },
+    {
+      "id": "layout_default",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": null
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_default",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": null
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_flat",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": "flat"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "decorator_layout_env_flat",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": "flat"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_flat_any_case_stripped",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": "  FLAT\n"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "decorator_layout_env_flat_any_case_stripped",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": "  FLAT\n"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_conversation",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": "conversation"
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_env_conversation",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": "conversation"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_conversation_any_case",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": "Conversation"
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_env_conversation_any_case",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": "Conversation"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_empty",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": ""
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_env_empty",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": ""
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_env_typo",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": null,
+        "env": "flatt"
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_env_typo",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": null,
+        "env": "flatt"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_explicit_flat",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": "flat",
+        "env": null
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "decorator_layout_explicit_flat",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": "flat",
+        "env": null
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_explicit_flat_beats_env",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": "flat",
+        "env": "conversation"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "decorator_layout_explicit_flat_beats_env",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": "flat",
+        "env": "conversation"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "layout_explicit_conversation_beats_env",
+      "fn": "resolve_layout_env",
+      "args": {
+        "explicit": "conversation",
+        "env": "flat"
+      },
+      "expect": "conversation"
+    },
+    {
+      "id": "decorator_layout_explicit_conversation_beats_env",
+      "fn": "resolve_layout_in_decorator",
+      "args": {
+        "explicit": "conversation",
+        "env": "flat"
+      },
+      "expect": "flat"
+    },
+    {
+      "id": "relpath_flat_capture",
+      "fn": "relpath",
+      "args": {
+        "suite": "support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": null,
+        "layout": "conversation"
+      },
+      "expect": "support/cap_00000000000000000000000000000001.json"
+    },
+    {
+      "id": "relpath_conversation_turn",
+      "fn": "relpath",
+      "args": {
+        "suite": "support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": "conv-1",
+        "layout": "conversation"
+      },
+      "expect": "support/conv_36524fd8f6747fc2/cap_00000000000000000000000000000001.json"
+    },
+    {
+      "id": "relpath_conversation_turn_written_flat",
+      "fn": "relpath",
+      "args": {
+        "suite": "support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": "conv-1",
+        "layout": "flat"
+      },
+      "expect": "support/cap_00000000000000000000000000000001.json"
+    },
+    {
+      "id": "relpath_flat_layout_without_conversation",
+      "fn": "relpath",
+      "args": {
+        "suite": "support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": null,
+        "layout": "flat"
+      },
+      "expect": "support/cap_00000000000000000000000000000001.json"
+    },
+    {
+      "id": "relpath_suite_is_made_safe",
+      "fn": "relpath",
+      "args": {
+        "suite": "../team/support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": "conv-1",
+        "layout": "conversation"
+      },
+      "expect": "__team_support/conv_36524fd8f6747fc2/cap_00000000000000000000000000000001.json"
+    },
+    {
+      "id": "relpath_empty_conversation_id_is_a_conversation",
+      "fn": "relpath",
+      "args": {
+        "suite": "support",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "conversation_id": "",
+        "layout": "conversation"
+      },
+      "expect": "support/conv_e3b0c44298fc1c14/cap_00000000000000000000000000000001.json"
+    }
+  ]
+}
