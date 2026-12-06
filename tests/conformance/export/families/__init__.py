@@ -7,6 +7,7 @@ from tests.conformance.export.families import (  # noqa: F401
     conversation_dirs,
     env,
     fingerprints,
+    gc,
     generation_config,
     normalize_tools,
     redaction,

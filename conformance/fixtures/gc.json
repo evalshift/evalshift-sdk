@@ -1,0 +1,835 @@
+{
+  "family": "gc",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": true,
+  "functions": {
+    "evict_tree": "create entries under a suite directory ({file, mtime} or {folder}), then evalshift.hygiene.gc.evict(directory, max_captures=, capture_ttl_seconds=, now_ts=). removed: the files removed, in removal order. files and folders: what is left, sorted. Paths are relative to the suite directory."
+  },
+  "cases": [
+    {
+      "id": "no_thresholds",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": null,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [],
+        "files": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "empty_directory",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [],
+        "max_captures": 2,
+        "capture_ttl_seconds": 60,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [],
+        "files": [],
+        "folders": []
+      }
+    },
+    {
+      "id": "count_keeps_the_newest",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": 2,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json"
+        ],
+        "files": [
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "count_equal_to_the_files",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": 5,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [],
+        "files": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "count_above_the_files",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": 9,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [],
+        "files": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "count_zero_removes_all",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": 0,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "files": [],
+        "folders": []
+      }
+    },
+    {
+      "id": "ttl_removes_the_old",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": null,
+        "capture_ttl_seconds": 600,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json"
+        ],
+        "files": [
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "ttl_age_equal_to_ttl_is_kept",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": null,
+        "capture_ttl_seconds": 500,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json"
+        ],
+        "files": [
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "ttl_zero_keeps_only_the_present",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          },
+          {
+            "file": "cap_now.json",
+            "mtime": 1000
+          }
+        ],
+        "max_captures": null,
+        "capture_ttl_seconds": 0,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json",
+          "cap_5.json"
+        ],
+        "files": [
+          "cap_now.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "ttl_then_count",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_4.json",
+            "mtime": 400
+          },
+          {
+            "file": "cap_5.json",
+            "mtime": 500
+          }
+        ],
+        "max_captures": 1,
+        "capture_ttl_seconds": 350,
+        "now_ts": 600
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json",
+          "cap_2.json",
+          "cap_3.json",
+          "cap_4.json"
+        ],
+        "files": [
+          "cap_5.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "same_mtime_ordered_by_path",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_c.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_a.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_b.json",
+            "mtime": 100
+          }
+        ],
+        "max_captures": 1,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_a.json",
+          "cap_b.json"
+        ],
+        "files": [
+          "cap_c.json"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "conversations_kept_whole_while_they_fit",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 110
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_1.json",
+            "mtime": 200
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_2.json",
+            "mtime": 210
+          },
+          {
+            "file": "cap_flat.json",
+            "mtime": 300
+          }
+        ],
+        "max_captures": 3,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json"
+        ],
+        "files": [
+          "cap_flat.json",
+          "conv_bbbbbbbbbbbbbbbb/cap_1.json",
+          "conv_bbbbbbbbbbbbbbbb/cap_2.json"
+        ],
+        "folders": [
+          "conv_bbbbbbbbbbbbbbbb"
+        ]
+      }
+    },
+    {
+      "id": "boundary_conversation_keeps_its_newest_turns",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_flat.json",
+            "mtime": 250
+          }
+        ],
+        "max_captures": 2,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_flat.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json"
+        ],
+        "files": [
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_3.json"
+        ],
+        "folders": [
+          "conv_aaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "id": "newest_conversation_larger_than_the_cap",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 10
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 20
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_3.json",
+            "mtime": 30
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_4.json",
+            "mtime": 40
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_5.json",
+            "mtime": 50
+          }
+        ],
+        "max_captures": 3,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json"
+        ],
+        "files": [
+          "conv_aaaaaaaaaaaaaaaa/cap_3.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_4.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_5.json"
+        ],
+        "folders": [
+          "conv_aaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "id": "conversation_at_the_cap_plus_one_newer_flat",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_3.json",
+            "mtime": 300
+          },
+          {
+            "file": "cap_flat.json",
+            "mtime": 400
+          }
+        ],
+        "max_captures": 3,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json"
+        ],
+        "files": [
+          "cap_flat.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_3.json"
+        ],
+        "folders": [
+          "conv_aaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "id": "ttl_takes_an_idle_conversation_whole_and_old_turns_of_a_live_one",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 150
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_1.json",
+            "mtime": 200
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_2.json",
+            "mtime": 900
+          }
+        ],
+        "max_captures": null,
+        "capture_ttl_seconds": 500,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+          "conv_bbbbbbbbbbbbbbbb/cap_1.json"
+        ],
+        "files": [
+          "conv_bbbbbbbbbbbbbbbb/cap_2.json"
+        ],
+        "folders": [
+          "conv_bbbbbbbbbbbbbbbb"
+        ]
+      }
+    },
+    {
+      "id": "ttl_then_count_orders_by_surviving_turns",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+            "mtime": 950
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_1.json",
+            "mtime": 800
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/cap_2.json",
+            "mtime": 900
+          },
+          {
+            "file": "cap_flat.json",
+            "mtime": 700
+          }
+        ],
+        "max_captures": 2,
+        "capture_ttl_seconds": 500,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_flat.json",
+          "conv_bbbbbbbbbbbbbbbb/cap_1.json",
+          "conv_aaaaaaaaaaaaaaaa/cap_1.json"
+        ],
+        "files": [
+          "conv_aaaaaaaaaaaaaaaa/cap_2.json",
+          "conv_bbbbbbbbbbbbbbbb/cap_2.json"
+        ],
+        "folders": [
+          "conv_aaaaaaaaaaaaaaaa",
+          "conv_bbbbbbbbbbbbbbbb"
+        ]
+      }
+    },
+    {
+      "id": "other_files_are_left_alone",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "cap_2.json",
+            "mtime": 200
+          },
+          {
+            "file": "notes.txt",
+            "mtime": 1
+          },
+          {
+            "file": "cap_3.json.tmp",
+            "mtime": 1
+          },
+          {
+            "file": ".hidden",
+            "mtime": 1
+          }
+        ],
+        "max_captures": 1,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json"
+        ],
+        "files": [
+          ".hidden",
+          "cap_2.json",
+          "cap_3.json.tmp",
+          "notes.txt"
+        ],
+        "folders": []
+      }
+    },
+    {
+      "id": "other_folders_are_never_entered",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          },
+          {
+            "file": "nested/cap_2.json",
+            "mtime": 1
+          },
+          {
+            "file": "conv_short/cap_3.json",
+            "mtime": 1
+          },
+          {
+            "file": "conv_CCCCCCCCCCCCCCCC/cap_4.json",
+            "mtime": 1
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/deeper/cap_5.json",
+            "mtime": 1
+          },
+          {
+            "file": "conv_aaaaaaaaaaaaaaaa/cap_6.json",
+            "mtime": 50
+          }
+        ],
+        "max_captures": 1,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "conv_aaaaaaaaaaaaaaaa/cap_6.json"
+        ],
+        "files": [
+          "cap_1.json",
+          "conv_CCCCCCCCCCCCCCCC/cap_4.json",
+          "conv_aaaaaaaaaaaaaaaa/deeper/cap_5.json",
+          "conv_short/cap_3.json",
+          "nested/cap_2.json"
+        ],
+        "folders": [
+          "conv_CCCCCCCCCCCCCCCC",
+          "conv_aaaaaaaaaaaaaaaa",
+          "conv_aaaaaaaaaaaaaaaa/deeper",
+          "conv_short",
+          "nested"
+        ]
+      }
+    },
+    {
+      "id": "conversation_folder_without_captures_is_left_alone",
+      "fn": "evict_tree",
+      "args": {
+        "entries": [
+          {
+            "folder": "conv_aaaaaaaaaaaaaaaa"
+          },
+          {
+            "file": "conv_bbbbbbbbbbbbbbbb/notes.txt",
+            "mtime": 1
+          },
+          {
+            "file": "cap_1.json",
+            "mtime": 100
+          }
+        ],
+        "max_captures": 0,
+        "capture_ttl_seconds": null,
+        "now_ts": 1000
+      },
+      "expect": {
+        "removed": [
+          "cap_1.json"
+        ],
+        "files": [
+          "conv_bbbbbbbbbbbbbbbb/notes.txt"
+        ],
+        "folders": [
+          "conv_aaaaaaaaaaaaaaaa",
+          "conv_bbbbbbbbbbbbbbbb"
+        ]
+      }
+    }
+  ]
+}

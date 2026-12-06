@@ -24,6 +24,7 @@ EXPECTED_FAMILIES: set[str] = {
     "conversation_dirs",
     "env",
     "fingerprints",
+    "gc",
     "generation_config",
     "normalize_tools",
     "redaction",
