@@ -1,0 +1,227 @@
+{
+  "family": "timestamps",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "iso_timestamp": "datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(), as trace/serialize.py stamps every event: microseconds, half-to-even, no fraction on a whole second, '+00:00' and never 'Z'.",
+    "model_call_latency_ms": "the latency_ms build_capture derives for a model_call span: round((end_ts - start_ts) * 1000), halves to the even integer."
+  },
+  "cases": [
+    {
+      "id": "iso_whole_second_has_no_fraction",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.0"
+        }
+      },
+      "expect": "2026-06-16T12:00:00+00:00"
+    },
+    {
+      "id": "iso_half_second",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.5"
+        }
+      },
+      "expect": "2026-06-16T12:00:00.500000+00:00"
+    },
+    {
+      "id": "iso_milliseconds",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.125"
+        }
+      },
+      "expect": "2026-06-16T12:00:00.125000+00:00"
+    },
+    {
+      "id": "iso_one_microsecond",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.000001"
+        }
+      },
+      "expect": "2026-06-16T12:00:00.000001+00:00"
+    },
+    {
+      "id": "iso_below_a_microsecond_rounds_away",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.0000002"
+        }
+      },
+      "expect": "2026-06-16T12:00:00+00:00"
+    },
+    {
+      "id": "iso_rounds_to_the_microsecond",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.1234567"
+        }
+      },
+      "expect": "2026-06-16T12:00:00.123457+00:00"
+    },
+    {
+      "id": "iso_rounds_up_to_the_next_second",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1781611200.9999998"
+        }
+      },
+      "expect": "2026-06-16T12:00:01+00:00"
+    },
+    {
+      "id": "iso_epoch",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "0.0"
+        }
+      },
+      "expect": "1970-01-01T00:00:00+00:00"
+    },
+    {
+      "id": "iso_one_and_a_half",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1.5"
+        }
+      },
+      "expect": "1970-01-01T00:00:01.500000+00:00"
+    },
+    {
+      "id": "iso_year_2001",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "1000000000.0"
+        }
+      },
+      "expect": "2001-09-09T01:46:40+00:00"
+    },
+    {
+      "id": "iso_far_future",
+      "fn": "iso_timestamp",
+      "args": {
+        "ts": {
+          "$float": "4102444800.25"
+        }
+      },
+      "expect": "2100-01-01T00:00:00.250000+00:00"
+    },
+    {
+      "id": "latency_zero",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.0"
+        }
+      },
+      "expect": 0
+    },
+    {
+      "id": "latency_one_second",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "1.0"
+        }
+      },
+      "expect": 1000
+    },
+    {
+      "id": "latency_half_rounds_to_even_down",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.0625"
+        }
+      },
+      "expect": 62
+    },
+    {
+      "id": "latency_half_rounds_to_even_up",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.1875"
+        }
+      },
+      "expect": 188
+    },
+    {
+      "id": "latency_half_millisecond_rounds_to_zero",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.0005"
+        }
+      },
+      "expect": 0
+    },
+    {
+      "id": "latency_just_under_a_millisecond",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.00099"
+        }
+      },
+      "expect": 1
+    },
+    {
+      "id": "latency_quarter_second",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "0.25"
+        }
+      },
+      "expect": 250
+    },
+    {
+      "id": "latency_long_call",
+      "fn": "model_call_latency_ms",
+      "args": {
+        "start_ts": {
+          "$float": "0.0"
+        },
+        "end_ts": {
+          "$float": "93.75"
+        }
+      },
+      "expect": 93750
+    }
+  ]
+}

@@ -1,0 +1,908 @@
+{
+  "family": "normalize_tools",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": true,
+  "functions": {
+    "normalize_tools": "evalshift.capture.toolset.normalize_tools(raw): a list of {name, description, input_schema[, strict: true]} or null. Never raises."
+  },
+  "cases": [
+    {
+      "id": "anthropic_tool",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "openai_tool",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": {
+            "name": "add_task",
+            "description": "Add a task.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date"
+              ]
+            }
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "add_task",
+          "description": "Add a task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_mixing_shapes",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": [
+          {
+            "name": "get_schedule",
+            "description": "Look up.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date"
+              ]
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "add_task",
+              "description": "Add a task.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "date"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "add_task",
+          "description": "Add a task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_list_is_a_toolset",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": []
+      },
+      "expect": []
+    },
+    {
+      "id": "anthropic_extra_keys_dropped",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "openai_extra_keys_dropped",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": {
+            "name": "add_task",
+            "description": "Add a task.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date"
+              ]
+            },
+            "x": 1
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "add_task",
+          "description": "Add a task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "description_missing",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {}
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "description_null",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "description": null,
+          "input_schema": {}
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "description_empty",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "schema_missing",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "description": "d"
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "d",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "schema_null",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "description": "d",
+          "input_schema": null
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "d",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "schema_empty_list_kept",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": []
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": []
+        }
+      ]
+    },
+    {
+      "id": "schema_false_kept",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": false
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": false
+        }
+      ]
+    },
+    {
+      "id": "schema_zero_kept",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": 0
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": 0
+        }
+      ]
+    },
+    {
+      "id": "schema_empty_string_kept",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": ""
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": ""
+        }
+      ]
+    },
+    {
+      "id": "schema_string_kept",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": "not a schema"
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": "not a schema"
+        }
+      ]
+    },
+    {
+      "id": "openai_parameters_missing",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": {
+            "name": "t"
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "strict_true_anthropic",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": true
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {},
+          "strict": true
+        }
+      ]
+    },
+    {
+      "id": "strict_true_openai",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": {
+            "name": "t",
+            "strict": true
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {},
+          "strict": true
+        }
+      ]
+    },
+    {
+      "id": "strict_truthy_number",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": 1
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {},
+          "strict": true
+        }
+      ]
+    },
+    {
+      "id": "strict_truthy_string",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": "yes"
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {},
+          "strict": true
+        }
+      ]
+    },
+    {
+      "id": "strict_false_omitted",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": false
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "strict_zero_omitted",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": 0
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "strict_empty_string_omitted",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": ""
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "strict_null_omitted",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "t",
+          "input_schema": {},
+          "strict": null
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "strict_outside_function_ignored",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "strict": true,
+          "function": {
+            "name": "t"
+          }
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "name_empty",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": "",
+          "input_schema": {}
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "name_not_a_string",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "name": 7,
+          "input_schema": {}
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "name_missing",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "description": "d",
+          "input_schema": {}
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "openai_name_empty",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": {
+            "name": ""
+          }
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "openai_function_not_an_object_falls_back_to_name",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "function",
+          "function": "x",
+          "name": "t"
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "openai_type_other_falls_back_to_name",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "type": "custom",
+          "function": {
+            "name": "f"
+          },
+          "name": "t"
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "description": "",
+          "input_schema": {}
+        }
+      ]
+    },
+    {
+      "id": "one_bad_item_rejects_the_list",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": [
+          {
+            "name": "get_schedule",
+            "description": "Look up.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date"
+              ]
+            }
+          },
+          {
+            "nope": 1
+          }
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "list_of_non_tools",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": [
+          1,
+          2
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "nested_list_rejected",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": [
+          [
+            {
+              "name": "get_schedule",
+              "description": "Look up.",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "date"
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "empty_object",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {}
+      },
+      "expect": null
+    },
+    {
+      "id": "null",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": null
+      },
+      "expect": null
+    },
+    {
+      "id": "number",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": 42
+      },
+      "expect": null
+    },
+    {
+      "id": "true",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": true
+      },
+      "expect": null
+    },
+    {
+      "id": "empty_string_is_not_a_list",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": ""
+      },
+      "expect": null
+    },
+    {
+      "id": "string_is_not_a_list",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": "get_schedule"
+      },
+      "expect": null
+    },
+    {
+      "id": "tuple_of_tools",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "$tuple": [
+            {
+              "name": "get_schedule",
+              "description": "Look up.",
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "date"
+                ]
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "add_task",
+                "description": "Add a task.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "get_schedule",
+          "description": "Look up.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "add_task",
+          "description": "Add a task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        }
+      ],
+      "portable": false,
+      "note": "JavaScript has no tuple; an array is the only sequence."
+    },
+    {
+      "id": "gemini_declarations_as_a_plain_object",
+      "fn": "normalize_tools",
+      "args": {
+        "raw": {
+          "function_declarations": [
+            {
+              "name": "t",
+              "description": "d",
+              "parameters": {}
+            }
+          ]
+        }
+      },
+      "expect": null,
+      "portable": false,
+      "note": "Python reads Gemini's function_declarations by attribute, so a dict with that key is not a tool. A Gemini tool in JavaScript is a plain object, so the TypeScript SDK accepts functionDeclarations and function_declarations keys."
+    }
+  ]
+}

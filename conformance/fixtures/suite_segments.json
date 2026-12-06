@@ -1,0 +1,268 @@
+{
+  "family": "suite_segments",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "safe_segment": "evalshift.sinks.file._safe_segment(name): the folder name a suite is written under, on disk and in a store."
+  },
+  "cases": [
+    {
+      "id": "segment_00",
+      "fn": "safe_segment",
+      "args": {
+        "name": "support"
+      },
+      "expect": "support"
+    },
+    {
+      "id": "segment_01",
+      "fn": "safe_segment",
+      "args": {
+        "name": "support_agent-v2"
+      },
+      "expect": "support_agent-v2"
+    },
+    {
+      "id": "segment_02",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a/b"
+      },
+      "expect": "a_b"
+    },
+    {
+      "id": "segment_03",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a\\b"
+      },
+      "expect": "a_b"
+    },
+    {
+      "id": "segment_04",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a/b\\c"
+      },
+      "expect": "a_b_c"
+    },
+    {
+      "id": "segment_05",
+      "fn": "safe_segment",
+      "args": {
+        "name": "../../etc/passwd"
+      },
+      "expect": "____etc_passwd"
+    },
+    {
+      "id": "segment_06",
+      "fn": "safe_segment",
+      "args": {
+        "name": ".."
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_07",
+      "fn": "safe_segment",
+      "args": {
+        "name": "."
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_08",
+      "fn": "safe_segment",
+      "args": {
+        "name": ""
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_09",
+      "fn": "safe_segment",
+      "args": {
+        "name": " "
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_10",
+      "fn": "safe_segment",
+      "args": {
+        "name": "..."
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_11",
+      "fn": "safe_segment",
+      "args": {
+        "name": "...."
+      },
+      "expect": "__"
+    },
+    {
+      "id": "segment_12",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a..b"
+      },
+      "expect": "a_b"
+    },
+    {
+      "id": "segment_13",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a...b"
+      },
+      "expect": "a_.b"
+    },
+    {
+      "id": "segment_14",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a....b"
+      },
+      "expect": "a__b"
+    },
+    {
+      "id": "segment_15",
+      "fn": "safe_segment",
+      "args": {
+        "name": ".hidden"
+      },
+      "expect": "hidden"
+    },
+    {
+      "id": "segment_16",
+      "fn": "safe_segment",
+      "args": {
+        "name": "trailing."
+      },
+      "expect": "trailing"
+    },
+    {
+      "id": "segment_17",
+      "fn": "safe_segment",
+      "args": {
+        "name": "trailing. "
+      },
+      "expect": "trailing"
+    },
+    {
+      "id": "segment_18",
+      "fn": "safe_segment",
+      "args": {
+        "name": " lead and trail "
+      },
+      "expect": "lead and trail"
+    },
+    {
+      "id": "segment_19",
+      "fn": "safe_segment",
+      "args": {
+        "name": ". ."
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_20",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a b"
+      },
+      "expect": "a b"
+    },
+    {
+      "id": "segment_21",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a/../b"
+      },
+      "expect": "a___b"
+    },
+    {
+      "id": "segment_22",
+      "fn": "safe_segment",
+      "args": {
+        "name": "C:\\Users\\x"
+      },
+      "expect": "C:_Users_x"
+    },
+    {
+      "id": "segment_23",
+      "fn": "safe_segment",
+      "args": {
+        "name": "/absolute"
+      },
+      "expect": "_absolute"
+    },
+    {
+      "id": "segment_24",
+      "fn": "safe_segment",
+      "args": {
+        "name": "\u30b5\u30dd\u30fc\u30c8"
+      },
+      "expect": "\u30b5\u30dd\u30fc\u30c8"
+    },
+    {
+      "id": "segment_25",
+      "fn": "safe_segment",
+      "args": {
+        "name": "caf\u00e9/\ud83d\ude00"
+      },
+      "expect": "caf\u00e9_\ud83d\ude00"
+    },
+    {
+      "id": "segment_26",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a\nb"
+      },
+      "expect": "a\nb"
+    },
+    {
+      "id": "segment_27",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a\tb"
+      },
+      "expect": "a\tb"
+    },
+    {
+      "id": "segment_28",
+      "fn": "safe_segment",
+      "args": {
+        "name": "a:b"
+      },
+      "expect": "a:b"
+    },
+    {
+      "id": "segment_29",
+      "fn": "safe_segment",
+      "args": {
+        "name": "con"
+      },
+      "expect": "con"
+    },
+    {
+      "id": "segment_30",
+      "fn": "safe_segment",
+      "args": {
+        "name": "_"
+      },
+      "expect": "_"
+    },
+    {
+      "id": "segment_31",
+      "fn": "safe_segment",
+      "args": {
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  ]
+}

@@ -685,6 +685,34 @@ are unchanged. Amends D-6, D-6a, D-toolset's GC note and D-stores in place. Veri
 `tests/test_conversation_layout.py`, `tests/test_hygiene_gc.py`, `tests/test_hygiene_sample.py`,
 `tests/test_capture_sampling.py` and `tests/test_hygiene_sink.py`.
 
+## Conformance export for other SDKs (D-ts-conformance)
+
+### D-ts-conformance (2026-12-05) — this repo defines the behaviour; `conformance/` is how another SDK checks itself
+**Problem.** A TypeScript SDK (`evalshift-sdk-ts`) must write captures the CLI reads exactly as
+it reads Python captures: the same layout, the same hashes and fingerprints, the same parsing of
+the same environment variables. Two implementations kept in step by reading each other's source
+drift without anyone seeing it.
+
+**Decision.** `tests/conformance/export/` calls the real SDK and writes what it did to
+`conformance/` at the repo root: one fixture file per family (`fixtures/<family>.json`), the list
+of test functions (`python-tests.json`) and a manifest. `conformance/README.md` is the contract
+for the reader, including the `js_json/1` value encoding. The other SDK copies the directory, runs
+every case, and keeps a ledger with one row per Python test.
+
+- A case's expected value is recorded from the SDK, never written by hand.
+- `tests/conformance/test_ts_export.py` fails when the committed export differs from a fresh one,
+  on every Python version in CI.
+- A case JavaScript cannot reproduce is exported with `portable: false` and a note.
+- Two Python-only behaviours are not exported, because the TypeScript SDK does not port them: the
+  installed-CLI check before writing conversation folders, and `EVALSHIFT_SINK`.
+
+**Order of change.** Behaviour changes here first. The pull request that changes it regenerates
+`conformance/` (`uv run python -m tests.conformance.export`). The TypeScript SDK then copies the
+new export and follows. A change that starts in the TypeScript SDK is a bug there.
+
+**Cost.** A behaviour change now has a second file in its diff, and a reviewer sees in that file
+exactly which results moved. Nothing under `src/` and nothing in the wheel changed.
+
 ## Open follow-ups (not blocking v1)
 - ~~**D1-followup:** unify packaging so CLI + SDK co-install cleanly~~ — resolved 2026-09-09 in
   the CLI-depends-on-SDK form; see D-pkg.

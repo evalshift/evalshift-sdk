@@ -1,0 +1,133 @@
+{
+  "family": "fingerprints",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "fingerprint_tools_text": "evalshift.capture.toolset.fingerprint_tools(json.loads(tools_json)): sort by name (stable), canonical JSON, SHA-256, 'sha256:' prefix. TypeScript: fingerprintTools(JSON.parse(tools_json))."
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[]"
+      },
+      "expect": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "three_tools",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"get_schedule\",\"description\":\"Look up a user's schedule for a given date.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\"}},\"required\":[\"date\"]}},{\"name\":\"add_task\",\"description\":\"Add a task to the user's to-do list.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"}},\"required\":[\"title\"]}},{\"name\":\"send_email\",\"description\":\"Send an email to a recipient.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"to\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"}},\"required\":[\"to\",\"body\"]}}]"
+      },
+      "expect": "sha256:8128183b3b2871d3887b7a21b3ac2e1928d939180e9ea12ec583e93bb1ccebde"
+    },
+    {
+      "id": "three_tools_other_order",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"send_email\",\"description\":\"Send an email to a recipient.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"to\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"}},\"required\":[\"to\",\"body\"]}},{\"name\":\"get_schedule\",\"description\":\"Look up a user's schedule for a given date.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"date\":{\"type\":\"string\"}},\"required\":[\"date\"]}},{\"name\":\"add_task\",\"description\":\"Add a task to the user's to-do list.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"}},\"required\":[\"title\"]}}]"
+      },
+      "expect": "sha256:8128183b3b2871d3887b7a21b3ac2e1928d939180e9ea12ec583e93bb1ccebde"
+    },
+    {
+      "id": "one_tool",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"add_task\",\"description\":\"Add a task to the user's to-do list.\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"}},\"required\":[\"title\"]}}]"
+      },
+      "expect": "sha256:a4f90e53f447570d2c681e3592dfba6dc85904610aa7ce348861f12de196793c"
+    },
+    {
+      "id": "strict_true",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"\",\"input_schema\":{},\"strict\":true}]"
+      },
+      "expect": "sha256:c04b7a75d591ac3fc12dbd3b5754949b5e82c2b6171780d74d56fd23f8b416a9"
+    },
+    {
+      "id": "strict_absent",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:247662f3896a6d80bf711421f38a4e80c4bda0c3ff6dd2828d567c8231be60ab"
+    },
+    {
+      "id": "schema_key_order_irrelevant",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"input_schema\":{\"b\":1,\"a\":2},\"description\":\"d\",\"name\":\"t\"}]"
+      },
+      "expect": "sha256:0165ebe699c4943e0cb57bd7ddf7642d7b697b73661df18065101d0916e60ead"
+    },
+    {
+      "id": "schema_key_order_irrelevant_twin",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"d\",\"input_schema\":{\"a\":2,\"b\":1}}]"
+      },
+      "expect": "sha256:0165ebe699c4943e0cb57bd7ddf7642d7b697b73661df18065101d0916e60ead"
+    },
+    {
+      "id": "schema_numbers",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"\",\"input_schema\":{\"minimum\":0.5,\"multipleOf\":1e-7,\"maximum\":1e+21,\"default\":1}}]"
+      },
+      "expect": "sha256:0309e77992d67f58d3d2df8b2b0d6bd4fcddc2518c31f3309fcd22c8db90d413"
+    },
+    {
+      "id": "unicode_description",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"Pr\u00fcfe \u65e5\u7a0b \ud83d\udcc5\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:f23f9245eaa8a2ea1ea2ac17f3836237ca5d90639af42a61d4803341c46b1d4d"
+    },
+    {
+      "id": "names_sorted_by_code_point",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"b\",\"description\":\"\",\"input_schema\":{}},{\"name\":\"B\",\"description\":\"\",\"input_schema\":{}},{\"name\":\"a\",\"description\":\"\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:0c0870eb5b03b7d322407a71a179d3487366804f42b8d4449a352b3ec410d392"
+    },
+    {
+      "id": "names_astral_after_bmp",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"\ud83d\ude00\",\"description\":\"\",\"input_schema\":{}},{\"name\":\"\uffff\",\"description\":\"\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:714693e8602386d910c11023bae6674ab86db62b314fafaf2c527958bb92b9b9"
+    },
+    {
+      "id": "same_name_keeps_input_order",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"second\",\"input_schema\":{}},{\"name\":\"t\",\"description\":\"first\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:3c168ea6574ce042de05680b4ac1789609ca1e6713ee3242805af654202e56c3"
+    },
+    {
+      "id": "same_name_keeps_input_order_twin",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"name\":\"t\",\"description\":\"first\",\"input_schema\":{}},{\"name\":\"t\",\"description\":\"second\",\"input_schema\":{}}]"
+      },
+      "expect": "sha256:982f911f160e37475ddf4e0e9899d705c2407e2d66bd2fd19a4b6ca7ce7d8cc4"
+    },
+    {
+      "id": "tool_without_name",
+      "fn": "fingerprint_tools_text",
+      "args": {
+        "tools_json": "[{\"description\":\"\",\"input_schema\":{}}]"
+      },
+      "raises": "KeyError",
+      "message": "'name'"
+    }
+  ]
+}

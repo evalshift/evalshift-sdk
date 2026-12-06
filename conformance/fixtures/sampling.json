@@ -1,0 +1,486 @@
+{
+  "family": "sampling",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "conversation_draw": "evalshift.hygiene.sample.conversation_draw(key): the first 64 bits of sha256('evalshift-sample:' + key) divided by 2**64, as a double.",
+    "should_capture_key": "evalshift.hygiene.sample.should_capture(rate, key=key): the decision for a conversation.",
+    "should_capture_draw": "evalshift.hygiene.sample.should_capture(rate, rng=lambda: draw): the decision for one random draw."
+  },
+  "cases": [
+    {
+      "id": "draw_0",
+      "fn": "conversation_draw",
+      "args": {
+        "key": ""
+      },
+      "expect": {
+        "$float": "0.31040683150771575"
+      }
+    },
+    {
+      "id": "draw_1",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "a"
+      },
+      "expect": {
+        "$float": "0.9910505455594899"
+      }
+    },
+    {
+      "id": "draw_2",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "conv-1"
+      },
+      "expect": {
+        "$float": "0.06851058131991535"
+      }
+    },
+    {
+      "id": "draw_3",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "conv-2"
+      },
+      "expect": {
+        "$float": "0.36651728583465526"
+      }
+    },
+    {
+      "id": "draw_4",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "user:42"
+      },
+      "expect": {
+        "$float": "0.9875686669885971"
+      }
+    },
+    {
+      "id": "draw_5",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "\u4f1a\u8bdd-\ud83d\ude00"
+      },
+      "expect": {
+        "$float": "0.8885132910602398"
+      }
+    },
+    {
+      "id": "draw_6",
+      "fn": "conversation_draw",
+      "args": {
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": {
+        "$float": "0.2395642760684054"
+      }
+    },
+    {
+      "id": "key_quarter_0",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": ""
+      },
+      "expect": false
+    },
+    {
+      "id": "key_quarter_1",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "a"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_quarter_2",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_quarter_3",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "conv-2"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_quarter_4",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "user:42"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_quarter_5",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "\u4f1a\u8bdd-\ud83d\ude00"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_quarter_6",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.25"
+        },
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_half_0",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": ""
+      },
+      "expect": true
+    },
+    {
+      "id": "key_half_1",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "a"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_half_2",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_half_3",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "conv-2"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_half_4",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "user:42"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_half_5",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "\u4f1a\u8bdd-\ud83d\ude00"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_half_6",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_three_quarters_0",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": ""
+      },
+      "expect": true
+    },
+    {
+      "id": "key_three_quarters_1",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "a"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_three_quarters_2",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_three_quarters_3",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "conv-2"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_three_quarters_4",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "user:42"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_three_quarters_5",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "\u4f1a\u8bdd-\ud83d\ude00"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_three_quarters_6",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.75"
+        },
+        "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_rate_none",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": null,
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_rate_one",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "1.0"
+        },
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_rate_above_one",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "1.5"
+        },
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_rate_zero",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "0.0"
+        },
+        "key": "conv-1"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_rate_negative",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "-0.5"
+        },
+        "key": "conv-1"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_rate_nan",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": {
+          "$float": "nan"
+        },
+        "key": "conv-1"
+      },
+      "expect": false
+    },
+    {
+      "id": "key_rate_integer_one",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": 1,
+        "key": "conv-1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key_rate_integer_zero",
+      "fn": "should_capture_key",
+      "args": {
+        "rate": 0,
+        "key": "conv-1"
+      },
+      "expect": false
+    },
+    {
+      "id": "draw_rate_below",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "draw": {
+          "$float": "0.49"
+        }
+      },
+      "expect": true
+    },
+    {
+      "id": "draw_rate_equal_drops",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "draw": {
+          "$float": "0.5"
+        }
+      },
+      "expect": false
+    },
+    {
+      "id": "draw_rate_above",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "0.5"
+        },
+        "draw": {
+          "$float": "0.51"
+        }
+      },
+      "expect": false
+    },
+    {
+      "id": "draw_rate_zero_draw",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "0.01"
+        },
+        "draw": {
+          "$float": "0.0"
+        }
+      },
+      "expect": true
+    },
+    {
+      "id": "draw_rate_rate_none",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": null,
+        "draw": {
+          "$float": "0.99"
+        }
+      },
+      "expect": true
+    },
+    {
+      "id": "draw_rate_rate_one",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "1.0"
+        },
+        "draw": {
+          "$float": "0.99"
+        }
+      },
+      "expect": true
+    },
+    {
+      "id": "draw_rate_rate_zero",
+      "fn": "should_capture_draw",
+      "args": {
+        "rate": {
+          "$float": "0.0"
+        },
+        "draw": {
+          "$float": "0.0"
+        }
+      },
+      "expect": false
+    }
+  ]
+}

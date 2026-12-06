@@ -1,0 +1,463 @@
+{
+  "family": "redaction",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": false,
+  "functions": {
+    "default_redactor": "evalshift.default_redactor(value): a masked copy; strings are masked, objects and arrays walked (values only, never keys), everything else returned as is.",
+    "redactable_fields": "evalshift.redaction.base._REDACTABLE_FIELDS: per span kind, the span.data fields handed to the redactor.",
+    "resolve_redactor_kind": "evalshift.redaction.resolve_redactor(redact): 'default' for true, 'none' for false, TypeError for anything that is neither a boolean nor a function."
+  },
+  "cases": [
+    {
+      "id": "redactable_fields",
+      "fn": "redactable_fields",
+      "args": {},
+      "expect": {
+        "tool": [
+          "arguments",
+          "result",
+          "error"
+        ],
+        "model_call": [
+          "input",
+          "output",
+          "requested_tool_calls"
+        ],
+        "retrieval": [
+          "query",
+          "documents"
+        ],
+        "guardrail": [
+          "reason"
+        ],
+        "final_output": [
+          "text"
+        ],
+        "error": [
+          "message"
+        ]
+      }
+    },
+    {
+      "id": "mask_plain_text",
+      "fn": "default_redactor",
+      "args": {
+        "value": "nothing to see here"
+      },
+      "expect": "nothing to see here"
+    },
+    {
+      "id": "mask_empty_string",
+      "fn": "default_redactor",
+      "args": {
+        "value": ""
+      },
+      "expect": ""
+    },
+    {
+      "id": "mask_email",
+      "fn": "default_redactor",
+      "args": {
+        "value": "write to jane.doe+tag@example.co.uk today"
+      },
+      "expect": "write to [REDACTED_EMAIL] today"
+    },
+    {
+      "id": "mask_email_two",
+      "fn": "default_redactor",
+      "args": {
+        "value": "a@b.co, c_d@e-f.org"
+      },
+      "expect": "[REDACTED_EMAIL], [REDACTED_EMAIL]"
+    },
+    {
+      "id": "mask_email_minimal",
+      "fn": "default_redactor",
+      "args": {
+        "value": "a@b.c"
+      },
+      "expect": "[REDACTED_EMAIL]"
+    },
+    {
+      "id": "mask_email_without_dot_is_not_one",
+      "fn": "default_redactor",
+      "args": {
+        "value": "user@localhost"
+      },
+      "expect": "user@localhost"
+    },
+    {
+      "id": "mask_email_trailing_dot_taken",
+      "fn": "default_redactor",
+      "args": {
+        "value": "mail me at jane@example.com."
+      },
+      "expect": "mail me at [REDACTED_EMAIL]"
+    },
+    {
+      "id": "mask_email_unicode_letters",
+      "fn": "default_redactor",
+      "args": {
+        "value": "\u7528\u6237@\u4f8b\u5b50.\u516c\u53f8 and jos\u00e9@caf\u00e9.fr"
+      },
+      "expect": "[REDACTED_EMAIL] and [REDACTED_EMAIL]"
+    },
+    {
+      "id": "mask_email_at_only",
+      "fn": "default_redactor",
+      "args": {
+        "value": "@"
+      },
+      "expect": "@"
+    },
+    {
+      "id": "mask_bearer",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Authorization: Bearer abc.DEF-123_xyz"
+      },
+      "expect": "Authorization: Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_bearer_lowercase_word_rewritten",
+      "fn": "default_redactor",
+      "args": {
+        "value": "bearer abc123"
+      },
+      "expect": "Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_bearer_uppercase_and_tab",
+      "fn": "default_redactor",
+      "args": {
+        "value": "BEARER\tabc123"
+      },
+      "expect": "Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_bearer_many_spaces_collapsed",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Bearer    abc123 rest"
+      },
+      "expect": "Bearer [REDACTED_KEY] rest"
+    },
+    {
+      "id": "mask_bearer_without_token",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Bearer "
+      },
+      "expect": "Bearer "
+    },
+    {
+      "id": "mask_bearer_inside_a_word",
+      "fn": "default_redactor",
+      "args": {
+        "value": "TheBearer abc123"
+      },
+      "expect": "TheBearer abc123"
+    },
+    {
+      "id": "mask_bearer_stops_at_other_characters",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Bearer abc/def=="
+      },
+      "expect": "Bearer [REDACTED_KEY]/def=="
+    },
+    {
+      "id": "mask_openai_key",
+      "fn": "default_redactor",
+      "args": {
+        "value": "key=sk-abcdefghijklmnop"
+      },
+      "expect": "key=[REDACTED_KEY]"
+    },
+    {
+      "id": "mask_openai_key_long",
+      "fn": "default_redactor",
+      "args": {
+        "value": "sk-proj-AbC_123-xyzABCDEFGHIJKLMNOP"
+      },
+      "expect": "[REDACTED_KEY]"
+    },
+    {
+      "id": "mask_openai_key_fifteen_characters_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "sk-abcdefghijklmno"
+      },
+      "expect": "sk-abcdefghijklmno"
+    },
+    {
+      "id": "mask_openai_key_inside_a_word_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "task-abcdefghijklmnop"
+      },
+      "expect": "task-abcdefghijklmnop"
+    },
+    {
+      "id": "mask_openai_key_after_a_letter_with_accent_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "\u00e9sk-abcdefghijklmnop"
+      },
+      "expect": "\u00e9sk-abcdefghijklmnop"
+    },
+    {
+      "id": "mask_openai_key_after_punctuation",
+      "fn": "default_redactor",
+      "args": {
+        "value": "(sk-abcdefghijklmnop)"
+      },
+      "expect": "([REDACTED_KEY])"
+    },
+    {
+      "id": "mask_aws_key",
+      "fn": "default_redactor",
+      "args": {
+        "value": "AKIAIOSFODNN7EXAMPLE"
+      },
+      "expect": "[REDACTED_KEY]"
+    },
+    {
+      "id": "mask_aws_key_lowercase_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "akiaiosfodnn7example"
+      },
+      "expect": "akiaiosfodnn7example"
+    },
+    {
+      "id": "mask_aws_key_seventeen_characters_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "AKIAIOSFODNN7EXAMPLEX"
+      },
+      "expect": "AKIAIOSFODNN7EXAMPLEX"
+    },
+    {
+      "id": "mask_aws_key_inside_a_word_kept",
+      "fn": "default_redactor",
+      "args": {
+        "value": "XAKIAIOSFODNN7EXAMPLE"
+      },
+      "expect": "XAKIAIOSFODNN7EXAMPLE"
+    },
+    {
+      "id": "mask_bearer_before_key",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Bearer sk-abcdefghijklmnop"
+      },
+      "expect": "Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_everything_at_once",
+      "fn": "default_redactor",
+      "args": {
+        "value": "jane@example.com used sk-abcdefghijklmnop and AKIAIOSFODNN7EXAMPLE with Bearer tok.en"
+      },
+      "expect": "[REDACTED_EMAIL] used [REDACTED_KEY] and [REDACTED_KEY] with Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_already_masked",
+      "fn": "default_redactor",
+      "args": {
+        "value": "[REDACTED_EMAIL] [REDACTED_KEY] Bearer [REDACTED_KEY]"
+      },
+      "expect": "[REDACTED_EMAIL] [REDACTED_KEY] Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_multiline",
+      "fn": "default_redactor",
+      "args": {
+        "value": "line one jane@example.com\nline two sk-abcdefghijklmnop"
+      },
+      "expect": "line one [REDACTED_EMAIL]\nline two [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_number",
+      "fn": "default_redactor",
+      "args": {
+        "value": 42
+      },
+      "expect": 42
+    },
+    {
+      "id": "mask_true",
+      "fn": "default_redactor",
+      "args": {
+        "value": true
+      },
+      "expect": true
+    },
+    {
+      "id": "mask_null",
+      "fn": "default_redactor",
+      "args": {
+        "value": null
+      },
+      "expect": null
+    },
+    {
+      "id": "mask_list",
+      "fn": "default_redactor",
+      "args": {
+        "value": [
+          "jane@example.com",
+          1,
+          null,
+          [
+            "nested@example.com"
+          ]
+        ]
+      },
+      "expect": [
+        "[REDACTED_EMAIL]",
+        1,
+        null,
+        [
+          "[REDACTED_EMAIL]"
+        ]
+      ]
+    },
+    {
+      "id": "mask_object_values_only",
+      "fn": "default_redactor",
+      "args": {
+        "value": {
+          "jane@example.com": "jane@example.com",
+          "n": 1
+        }
+      },
+      "expect": {
+        "jane@example.com": "[REDACTED_EMAIL]",
+        "n": 1
+      }
+    },
+    {
+      "id": "mask_object_nested",
+      "fn": "default_redactor",
+      "args": {
+        "value": {
+          "user": {
+            "email": "jane@example.com",
+            "tags": [
+              "x",
+              "sk-abcdefghijklmnop"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "user": {
+          "email": "[REDACTED_EMAIL]",
+          "tags": [
+            "x",
+            "[REDACTED_KEY]"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mask_empty_containers",
+      "fn": "default_redactor",
+      "args": {
+        "value": {
+          "a": [],
+          "b": {}
+        }
+      },
+      "expect": {
+        "a": [],
+        "b": {}
+      }
+    },
+    {
+      "id": "mask_tuple",
+      "fn": "default_redactor",
+      "args": {
+        "value": {
+          "$tuple": [
+            "jane@example.com",
+            1
+          ]
+        }
+      },
+      "expect": {
+        "$tuple": [
+          "[REDACTED_EMAIL]",
+          1
+        ]
+      },
+      "portable": false,
+      "note": "JavaScript has no tuple."
+    },
+    {
+      "id": "setting_true",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": true
+      },
+      "expect": "default"
+    },
+    {
+      "id": "setting_false",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": false
+      },
+      "expect": "none"
+    },
+    {
+      "id": "setting_null",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": null
+      },
+      "raises": "TypeError",
+      "message": "redact= is required and must be True (mask emails and API keys), False (capture verbatim), or a callable (value) -> value; got None"
+    },
+    {
+      "id": "setting_one",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": 1
+      },
+      "raises": "TypeError",
+      "message": "redact= is required and must be True (mask emails and API keys), False (capture verbatim), or a callable (value) -> value; got 1"
+    },
+    {
+      "id": "setting_zero",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": 0
+      },
+      "raises": "TypeError",
+      "message": "redact= is required and must be True (mask emails and API keys), False (capture verbatim), or a callable (value) -> value; got 0"
+    },
+    {
+      "id": "setting_string",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": "true"
+      },
+      "raises": "TypeError",
+      "message": "redact= is required and must be True (mask emails and API keys), False (capture verbatim), or a callable (value) -> value; got 'true'"
+    },
+    {
+      "id": "setting_object",
+      "fn": "resolve_redactor_kind",
+      "args": {
+        "redact": {}
+      },
+      "raises": "TypeError",
+      "message": "redact= is required and must be True (mask emails and API keys), False (capture verbatim), or a callable (value) -> value; got {}"
+    }
+  ]
+}

@@ -1,0 +1,2093 @@
+{
+  "family": "serialize",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": true,
+  "functions": {
+    "build_envelope": "replay ops on an evalshift.capture.span.SpanTree (open: open_span; close: close_span with update merged into data), then envelope_to_dict(build_capture(tree, agent_input=json.loads(agent_input_json), capture_id='cap_00000000000000000000000000000001', created_at='2026-06-16T12:00:05+00:00', redact=default_redactor when redact is true, ...)). Arguments not given take build_envelope's defaults: suite 'support', code_version '', redact false, no conversation identity."
+  },
+  "cases": [
+    {
+      "id": "no_spans",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [],
+        "agent_input_json": "{\"query\":\"hi\"}"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "a43337f2c2aecb3709c60fcd7b28f6a555362fffa9e89588a63f34fdad8fe8ad",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": []
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "one_model_call",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.25"
+            },
+            "data": {
+              "model_id": "claude-sonnet-5",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "input_tokens": 12,
+              "output_tokens": 3,
+              "cost_usd": {
+                "$float": "0.0"
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.25"
+            }
+          }
+        ],
+        "agent_input_json": "{\"query\":\"hi\"}",
+        "code_version": "abc1234"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "a43337f2c2aecb3709c60fcd7b28f6a555362fffa9e89588a63f34fdad8fe8ad",
+        "code_version": "abc1234",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "claude-sonnet-5",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00.250000+00:00",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "input_tokens": 12,
+              "output_tokens": 3,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.25"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.25"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "model_call_defaults",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "m"
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "m",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": null,
+              "output": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "model_call_streamed_latency_derived",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "m",
+              "input": "q"
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.1875"
+            },
+            "update": {
+              "output": "answer",
+              "input_tokens": 5,
+              "output_tokens": 7
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "m",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": "q",
+              "output": "answer",
+              "input_tokens": 5,
+              "output_tokens": 7,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 188,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.1875"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "model_call_explicit_latency_wins",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "m",
+              "latency_ms": 42
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611203.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "m",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": null,
+              "output": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 42,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611203.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "model_call_with_toolset_and_requests",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "claude-sonnet-5",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "tools_offered": [
+                "search",
+                "add_task"
+              ],
+              "toolset_ref": "sha256:8128183b3b2871d3887b7a21b3ac2e1928d939180e9ea12ec583e93bb1ccebde",
+              "requested_tool_calls": [
+                {
+                  "name": "search",
+                  "arguments": {
+                    "q": "x"
+                  },
+                  "call_id": "c1"
+                }
+              ]
+            },
+            "metadata": {
+              "generation_config": {
+                "temperature": 0,
+                "max_tokens": 256
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          }
+        ],
+        "agent_input_json": "{\"query\":\"hi\"}"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "a43337f2c2aecb3709c60fcd7b28f6a555362fffa9e89588a63f34fdad8fe8ad",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "claude-sonnet-5",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": "sha256:8128183b3b2871d3887b7a21b3ac2e1928d939180e9ea12ec583e93bb1ccebde",
+              "tools_offered": [
+                "search",
+                "add_task"
+              ],
+              "requested_tool_calls": [
+                {
+                  "name": "search",
+                  "arguments": {
+                    "q": "x"
+                  },
+                  "call_id": "c1"
+                }
+              ],
+              "metadata": {
+                "generation_config": {
+                  "temperature": 0,
+                  "max_tokens": 256
+                },
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "model_call_requested_nothing",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "claude-sonnet-5",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "tools_offered": [],
+              "requested_tool_calls": []
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "claude-sonnet-5",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "hello",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": [],
+              "requested_tool_calls": [],
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "tool_call_and_result",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "call_1",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611201.0"
+            },
+            "data": {
+              "name": "search",
+              "arguments": {
+                "q": "refund",
+                "limit": 5
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_1",
+            "ts": {
+              "$float": "1781611201.5"
+            },
+            "update": {
+              "result": {
+                "hits": 2
+              }
+            }
+          }
+        ],
+        "agent_input_json": "{\"query\":\"hi\"}"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "a43337f2c2aecb3709c60fcd7b28f6a555362fffa9e89588a63f34fdad8fe8ad",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "name": "search",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:01+00:00",
+              "arguments": {
+                "q": "refund",
+                "limit": 5
+              },
+              "call_id": "call_1",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611201.5"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:01.500000+00:00",
+              "call_id": "call_1",
+              "result": {
+                "hits": 2
+              },
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611201.5"
+                  },
+                  "input_hash": "ac934b55278afe230f207bb08380d89b46d3f6c58c32da24919e39a905f77b7a"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "tool_error",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "call_1",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "name": "search",
+              "arguments": {}
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_1",
+            "ts": {
+              "$float": "1781611200.5"
+            },
+            "update": {
+              "result": null,
+              "error": "boom"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "name": "search",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "arguments": {},
+              "call_id": "call_1",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.5"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00.500000+00:00",
+              "call_id": "call_1",
+              "result": null,
+              "error": "boom",
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.5"
+                  },
+                  "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "tool_never_closed",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "call_1",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "name": "search",
+              "arguments": {
+                "q": "x"
+              }
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "name": "search",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "arguments": {
+                "q": "x"
+              },
+              "call_id": "call_1",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": null
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "call_id": "call_1",
+              "result": null,
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": null,
+                  "input_hash": "a69fbbcf7209c6f659a75067c9fa03037c2ae23f55a6f854d5994209129bbbf6"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "nested_tools",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "call_outer",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "name": "plan",
+              "arguments": {}
+            }
+          },
+          {
+            "op": "open",
+            "span": "call_inner",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.1"
+            },
+            "parent": "call_outer",
+            "data": {
+              "name": "search",
+              "arguments": {
+                "q": "x"
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_inner",
+            "ts": {
+              "$float": "1781611200.2"
+            },
+            "update": {
+              "result": "r"
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_outer",
+            "ts": {
+              "$float": "1781611200.3"
+            },
+            "update": {
+              "result": "done"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "name": "plan",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "arguments": {},
+              "call_id": "call_outer",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_outer",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.3"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00.100000+00:00",
+              "arguments": {
+                "q": "x"
+              },
+              "call_id": "call_inner",
+              "parent_call_id": "call_outer",
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_inner",
+                  "start_ts": {
+                    "$float": "1781611200.1"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.2"
+                  },
+                  "parent_call_id": "call_outer"
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 2,
+              "timestamp": "2026-06-16T12:00:00.200000+00:00",
+              "call_id": "call_inner",
+              "result": "r",
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_inner",
+                  "start_ts": {
+                    "$float": "1781611200.1"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.2"
+                  },
+                  "parent_call_id": "call_outer",
+                  "input_hash": "a69fbbcf7209c6f659a75067c9fa03037c2ae23f55a6f854d5994209129bbbf6"
+                }
+              },
+              "type": "tool_result"
+            },
+            {
+              "name": "plan",
+              "sequence_index": 3,
+              "timestamp": "2026-06-16T12:00:00.300000+00:00",
+              "call_id": "call_outer",
+              "result": "done",
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_outer",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.3"
+                  },
+                  "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "concurrent_tools_same_clock_reading",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "call_a",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "name": "a",
+              "arguments": {}
+            }
+          },
+          {
+            "op": "open",
+            "span": "call_b",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "name": "b",
+              "arguments": {}
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_b",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "update": {
+              "result": 2
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_a",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "update": {
+              "result": 1
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "name": "a",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "arguments": {},
+              "call_id": "call_a",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_a",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "b",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "arguments": {},
+              "call_id": "call_b",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_b",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "b",
+              "sequence_index": 2,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "call_id": "call_b",
+              "result": 2,
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_b",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+                }
+              },
+              "type": "tool_result"
+            },
+            {
+              "name": "a",
+              "sequence_index": 3,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "call_id": "call_a",
+              "result": 1,
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_a",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "input_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "clock_going_backwards_orders_by_time",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_late",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611205.0"
+            },
+            "data": {
+              "model_id": "late"
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_late",
+            "ts": {
+              "$float": "1781611205.0"
+            }
+          },
+          {
+            "op": "open",
+            "span": "mc_early",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611201.0"
+            },
+            "data": {
+              "model_id": "early"
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_early",
+            "ts": {
+              "$float": "1781611201.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "early",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:01+00:00",
+              "input": null,
+              "output": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_early",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611201.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            },
+            {
+              "model_id": "late",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:05+00:00",
+              "input": null,
+              "output": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_late",
+                  "start_ts": {
+                    "$float": "1781611205.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611205.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "full_turn",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "claude-sonnet-5",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "",
+              "tools_offered": [
+                "search"
+              ],
+              "requested_tool_calls": [
+                {
+                  "name": "search",
+                  "arguments": {
+                    "q": "refund"
+                  },
+                  "call_id": "c1"
+                }
+              ]
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          },
+          {
+            "op": "open",
+            "span": "call_1",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611200.5"
+            },
+            "data": {
+              "name": "search",
+              "arguments": {
+                "q": "refund"
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_1",
+            "ts": {
+              "$float": "1781611200.75"
+            },
+            "update": {
+              "result": [
+                {
+                  "id": "d1"
+                }
+              ]
+            }
+          },
+          {
+            "op": "open",
+            "span": "mc_2",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611201.0"
+            },
+            "data": {
+              "model_id": "claude-sonnet-5",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "Refunds take 5 days.",
+              "tools_offered": [
+                "search"
+              ],
+              "requested_tool_calls": []
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_2",
+            "ts": {
+              "$float": "1781611201.0"
+            }
+          }
+        ],
+        "agent_input_json": "{\"query\":\"refund?\"}",
+        "conversation_id": "conv-1",
+        "turn_index": 2,
+        "parent_capture_id": "cap_00000000000000000000000000000000"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "40f46f65f8c83e5244dcd343818c90334da303354d83e48d50deb2bfc955c67b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "claude-sonnet-5",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": [
+                "search"
+              ],
+              "requested_tool_calls": [
+                {
+                  "name": "search",
+                  "arguments": {
+                    "q": "refund"
+                  },
+                  "call_id": "c1"
+                }
+              ],
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00.500000+00:00",
+              "arguments": {
+                "q": "refund"
+              },
+              "call_id": "call_1",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.5"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.75"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "search",
+              "sequence_index": 2,
+              "timestamp": "2026-06-16T12:00:00.750000+00:00",
+              "call_id": "call_1",
+              "result": [
+                {
+                  "id": "d1"
+                }
+              ],
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611200.5"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.75"
+                  },
+                  "input_hash": "fb5e2cde23206e65927844a2bb01088435f94147e7d9683edb6ea84893c2c6b6"
+                }
+              },
+              "type": "tool_result"
+            },
+            {
+              "model_id": "claude-sonnet-5",
+              "sequence_index": 3,
+              "timestamp": "2026-06-16T12:00:01+00:00",
+              "input": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ],
+              "output": "Refunds take 5 days.",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": [
+                "search"
+              ],
+              "requested_tool_calls": [],
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_2",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611201.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": "conv-1",
+        "turn_index": 2,
+        "parent_capture_id": "cap_00000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "other_event_kinds",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "r_1",
+            "kind": "retrieval",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "source": "kb",
+              "query": "refund",
+              "documents": [
+                {
+                  "id": "d1"
+                }
+              ]
+            }
+          },
+          {
+            "op": "close",
+            "span": "r_1",
+            "ts": {
+              "$float": "1781611200.1"
+            }
+          },
+          {
+            "op": "open",
+            "span": "g_1",
+            "kind": "guardrail",
+            "ts": {
+              "$float": "1781611200.2"
+            },
+            "data": {
+              "name": "pii",
+              "verdict": "pass",
+              "reason": null
+            }
+          },
+          {
+            "op": "close",
+            "span": "g_1",
+            "ts": {
+              "$float": "1781611200.2"
+            }
+          },
+          {
+            "op": "open",
+            "span": "f_1",
+            "kind": "final_output",
+            "ts": {
+              "$float": "1781611200.3"
+            },
+            "data": {
+              "text": "done"
+            }
+          },
+          {
+            "op": "close",
+            "span": "f_1",
+            "ts": {
+              "$float": "1781611200.3"
+            }
+          },
+          {
+            "op": "open",
+            "span": "err_1",
+            "kind": "error",
+            "ts": {
+              "$float": "1781611200.4"
+            },
+            "data": {
+              "message": "boom",
+              "category": "ValueError"
+            }
+          },
+          {
+            "op": "close",
+            "span": "err_1",
+            "ts": {
+              "$float": "1781611200.4"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "source": "kb",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "query": "refund",
+              "documents": [
+                {
+                  "id": "d1"
+                }
+              ],
+              "metadata": {
+                "evalshift": {
+                  "span_id": "r_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.1"
+                  }
+                }
+              },
+              "type": "retrieval"
+            },
+            {
+              "name": "pii",
+              "verdict": "pass",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:00.200000+00:00",
+              "reason": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "g_1",
+                  "start_ts": {
+                    "$float": "1781611200.2"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.2"
+                  }
+                }
+              },
+              "type": "guardrail"
+            },
+            {
+              "sequence_index": 2,
+              "timestamp": "2026-06-16T12:00:00.300000+00:00",
+              "text": "done",
+              "metadata": {
+                "evalshift": {
+                  "span_id": "f_1",
+                  "start_ts": {
+                    "$float": "1781611200.3"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.3"
+                  }
+                }
+              },
+              "type": "final_output"
+            },
+            {
+              "message": "boom",
+              "sequence_index": 3,
+              "timestamp": "2026-06-16T12:00:00.400000+00:00",
+              "category": "ValueError",
+              "metadata": {
+                "evalshift": {
+                  "span_id": "err_1",
+                  "start_ts": {
+                    "$float": "1781611200.4"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.4"
+                  }
+                }
+              },
+              "type": "error"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "user_metadata_is_kept_beside_the_sdk_block",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "m"
+            },
+            "metadata": {
+              "team": "support",
+              "evalshift": "overwritten"
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "m",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": null,
+              "output": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": null,
+              "requested_tool_calls": null,
+              "metadata": {
+                "team": "support",
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "redacted",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "mc_1",
+            "kind": "model_call",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {
+              "model_id": "m",
+              "input": "mail jane@example.com",
+              "output": "ok",
+              "tools_offered": [
+                "jane@example.com"
+              ],
+              "requested_tool_calls": [
+                {
+                  "name": "send",
+                  "arguments": {
+                    "to": "jane@example.com"
+                  },
+                  "call_id": null
+                }
+              ]
+            }
+          },
+          {
+            "op": "close",
+            "span": "mc_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          },
+          {
+            "op": "open",
+            "span": "call_1",
+            "kind": "tool",
+            "ts": {
+              "$float": "1781611201.0"
+            },
+            "data": {
+              "name": "send",
+              "arguments": {
+                "to": "jane@example.com"
+              }
+            }
+          },
+          {
+            "op": "close",
+            "span": "call_1",
+            "ts": {
+              "$float": "1781611202.0"
+            },
+            "update": {
+              "result": "sent to jane@example.com"
+            }
+          }
+        ],
+        "agent_input_json": "{\"query\":\"mail jane@example.com\"}",
+        "redact": true
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "ef228400e30a5bf230fd21d2393a1add7aa6a05cf1fd151532c7f2018f61bc69",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": [
+            {
+              "model_id": "m",
+              "sequence_index": 0,
+              "timestamp": "2026-06-16T12:00:00+00:00",
+              "input": "mail [REDACTED_EMAIL]",
+              "output": "ok",
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": {
+                "$float": "0.0"
+              },
+              "latency_ms": 0,
+              "toolset_ref": null,
+              "tools_offered": [
+                "jane@example.com"
+              ],
+              "requested_tool_calls": [
+                {
+                  "name": "send",
+                  "arguments": {
+                    "to": "[REDACTED_EMAIL]"
+                  },
+                  "call_id": null
+                }
+              ],
+              "metadata": {
+                "evalshift": {
+                  "span_id": "mc_1",
+                  "start_ts": {
+                    "$float": "1781611200.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611200.0"
+                  }
+                }
+              },
+              "type": "model_call"
+            },
+            {
+              "name": "send",
+              "sequence_index": 1,
+              "timestamp": "2026-06-16T12:00:01+00:00",
+              "arguments": {
+                "to": "[REDACTED_EMAIL]"
+              },
+              "call_id": "call_1",
+              "parent_call_id": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611202.0"
+                  }
+                }
+              },
+              "type": "tool_call"
+            },
+            {
+              "name": "send",
+              "sequence_index": 2,
+              "timestamp": "2026-06-16T12:00:02+00:00",
+              "call_id": "call_1",
+              "result": "sent to [REDACTED_EMAIL]",
+              "error": null,
+              "metadata": {
+                "evalshift": {
+                  "span_id": "call_1",
+                  "start_ts": {
+                    "$float": "1781611201.0"
+                  },
+                  "end_ts": {
+                    "$float": "1781611202.0"
+                  },
+                  "input_hash": "524e66825ed85fae6ab7d744594f65e57e0cf33bb8384ae824f481f52a3830b1"
+                }
+              },
+              "type": "tool_result"
+            }
+          ]
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "input_hash_without_conversation",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [],
+        "agent_input_json": "{\"query\":\"yes\"}"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "53c7ab9bbde2e410570225ab0fc3ad8142a30ddd08a57466a14e24b0ce300a3b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": []
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "input_hash_folds_in_the_turn",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [],
+        "agent_input_json": "{\"query\":\"yes\"}",
+        "conversation_id": "conv-1",
+        "turn_index": 3
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "d3e5446aa9c9fa592b50af1163ceec8bc78f0081257f7b1b7f511911bbb9bfe5",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": []
+        },
+        "conversation_id": "conv-1",
+        "turn_index": 3,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "input_hash_conversation_without_turn_index",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [],
+        "agent_input_json": "{\"query\":\"yes\"}",
+        "conversation_id": "conv-1"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "support",
+        "input_hash": "5956566c8820c4bc415b29be744057e4923bbcb58f3bed5cc2d910dc10ab112f",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": []
+        },
+        "conversation_id": "conv-1",
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "suite_is_stored_as_given",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [],
+        "agent_input_json": "null",
+        "suite": "../team/support"
+      },
+      "expect": {
+        "schema_version": "2.1.0",
+        "capture_id": "cap_00000000000000000000000000000001",
+        "suite": "../team/support",
+        "input_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "code_version": "",
+        "created_at": "2026-06-16T12:00:05+00:00",
+        "trace": {
+          "run_id": "cap_00000000000000000000000000000001",
+          "prompt_id": "../team/support",
+          "example_id": "cap_00000000000000000000000000000001",
+          "role": "source",
+          "events": []
+        },
+        "conversation_id": null,
+        "turn_index": null,
+        "parent_capture_id": null
+      }
+    },
+    {
+      "id": "unknown_span_kind",
+      "fn": "build_envelope",
+      "args": {
+        "ops": [
+          {
+            "op": "open",
+            "span": "x_1",
+            "kind": "mystery",
+            "ts": {
+              "$float": "1781611200.0"
+            },
+            "data": {}
+          },
+          {
+            "op": "close",
+            "span": "x_1",
+            "ts": {
+              "$float": "1781611200.0"
+            }
+          }
+        ],
+        "agent_input_json": "null"
+      },
+      "raises": "ValueError",
+      "message": "unknown span kind: mystery"
+    }
+  ]
+}

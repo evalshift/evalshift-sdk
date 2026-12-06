@@ -1,0 +1,23 @@
+{
+  "sdk_version": "0.7.1",
+  "schema_version": "2.1.0",
+  "sidecar_schema_version": "1.0.0",
+  "encoding": "js_json/1",
+  "families": [
+    "canonical_json",
+    "conversation_dirs",
+    "env",
+    "fingerprints",
+    "gc",
+    "generation_config",
+    "normalize_tools",
+    "redaction",
+    "requested_tool_calls",
+    "sampling",
+    "serialize",
+    "store_uri",
+    "suite_segments",
+    "timestamps"
+  ],
+  "python_test_count": 785
+}
