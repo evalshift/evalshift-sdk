@@ -6,7 +6,9 @@
   "families": [
     "canonical_json",
     "fingerprints",
-    "normalize_tools"
+    "generation_config",
+    "normalize_tools",
+    "requested_tool_calls"
   ],
   "python_test_count": 785
 }

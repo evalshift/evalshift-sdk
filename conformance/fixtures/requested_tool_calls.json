@@ -1,0 +1,1548 @@
+{
+  "family": "requested_tool_calls",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": true,
+  "functions": {
+    "extract_requested_tool_calls": "evalshift.capture.requested.extract_requested_tool_calls(response): a list of {name, arguments, call_id} in response order, [] for a recognised response with no calls, null for anything else. Never raises.",
+    "normalize_requested_tool_calls": "evalshift.capture.api._normalize_requested_tool_calls(value): what record_model_call(requested_tool_calls=value) stores; null means nothing is stored."
+  },
+  "cases": [
+    {
+      "id": "extract_chat_one_call",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "search",
+                      "arguments": "{\"q\":\"x\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "search",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_two_calls_in_order",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "c2",
+                    "type": "function",
+                    "function": {
+                      "name": "b",
+                      "arguments": "{}"
+                    }
+                  },
+                  {
+                    "id": "c1",
+                    "type": "function",
+                    "function": {
+                      "name": "a",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "b",
+          "arguments": {},
+          "call_id": "c2"
+        },
+        {
+          "name": "a",
+          "arguments": {},
+          "call_id": "c1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_no_tool_calls",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "content": "hi"
+              }
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_chat_tool_calls_null",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "content": "hi",
+                "tool_calls": null
+              }
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_chat_tool_calls_empty",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": []
+              }
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_chat_tool_calls_not_a_list",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": {
+                  "$dict": [
+                    [
+                      "0",
+                      1
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_arguments_empty_string",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": ""
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_blank",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "  \n"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_missing",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "c",
+                    "function": {
+                      "name": "t"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "c"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_invalid_json",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{not json"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_json_array",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "[1,2]"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_json_string",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "\"x\""
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_already_an_object",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": {
+                        "q": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_duplicate_keys",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{\"a\":1,\"a\":2}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "a": 2
+          },
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_arguments_nested",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{\"a\":{\"b\":[1,null,true]}}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "a": {
+              "b": [
+                1,
+                null,
+                true
+              ]
+            }
+          },
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_call_without_name_refuses_all",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "ok",
+                      "arguments": "{}"
+                    }
+                  },
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_call_name_not_a_string",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": 5,
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_call_without_function",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "c"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_call_id_missing",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "function": {
+                      "name": "t",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_call_id_empty",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_call_id_number",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": 7,
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_legacy_function_call",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "function_call": {
+                  "name": "t",
+                  "arguments": "{\"q\":1}"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": 1
+          },
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_legacy_function_call_without_name",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "function_call": {
+                  "arguments": "{}"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_no_choices",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": []
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_chat_first_choice_only",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "first",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "second",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "first",
+          "arguments": {},
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_chat_first_choice_without_message",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {}
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_choices_not_a_list",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": "x"
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_responses_function_calls",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "output": [
+            {
+              "type": "reasoning",
+              "id": "r1"
+            },
+            {
+              "type": "function_call",
+              "id": "fc_1",
+              "call_id": "call_9",
+              "name": "t",
+              "arguments": "{\"q\":\"x\"}"
+            },
+            {
+              "type": "message",
+              "content": []
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": "call_9"
+        }
+      ]
+    },
+    {
+      "id": "extract_responses_no_function_calls",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "output": [
+            {
+              "type": "message",
+              "content": []
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_responses_empty_output",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "output": []
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_responses_call_without_name",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "output": [
+            {
+              "type": "function_call",
+              "call_id": "c",
+              "arguments": "{}"
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_responses_item_id_is_not_the_call_id",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc_1",
+              "name": "t",
+              "arguments": "{}"
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_anthropic_tool_use",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Let me look."
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "t",
+              "input": {
+                "q": "x"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": "toolu_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_anthropic_text_only",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_anthropic_empty_content",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": []
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_anthropic_content_is_a_string",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": "hi"
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_anthropic_input_missing",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "t"
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "toolu_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_anthropic_input_not_an_object",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "t",
+              "input": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "toolu_1"
+        }
+      ]
+    },
+    {
+      "id": "extract_anthropic_tool_use_without_name",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "input": {}
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_gemini_camel_case",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "text": "x"
+                  },
+                  {
+                    "functionCall": {
+                      "name": "t",
+                      "args": {
+                        "q": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_gemini_snake_case_with_id",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "function_call": {
+                      "name": "t",
+                      "args": {},
+                      "id": "g1"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "g1"
+        }
+      ]
+    },
+    {
+      "id": "extract_gemini_no_candidates",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": []
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_gemini_first_candidate_only",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {
+                "parts": []
+              }
+            },
+            {
+              "content": {
+                "parts": [
+                  {
+                    "functionCall": {
+                      "name": "t"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "id": "extract_gemini_no_parts",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {}
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_gemini_call_without_name",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "functionCall": {
+                      "args": {}
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_gemini_args_not_an_object",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "candidates": [
+            {
+              "content": {
+                "parts": [
+                  {
+                    "functionCall": {
+                      "name": "t",
+                      "args": "x"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "extract_unrecognised_object",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "foo": 1
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_empty_object",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {}
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_null",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": null
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_string",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": "choices"
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_list",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": [
+          {
+            "choices": []
+          }
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_number",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": 3
+      },
+      "expect": null
+    },
+    {
+      "id": "extract_chat_arguments_nan",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{\"x\": NaN}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "x": {
+              "$float": "nan"
+            }
+          },
+          "call_id": "call_1"
+        }
+      ],
+      "portable": false,
+      "note": "Python's json.loads accepts NaN; JSON.parse does not, so TypeScript records {}."
+    },
+    {
+      "id": "extract_chat_arguments_big_integer",
+      "fn": "extract_requested_tool_calls",
+      "args": {
+        "response": {
+          "choices": [
+            {
+              "message": {
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "t",
+                      "arguments": "{\"id\": 12345678901234567890}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "id": {
+              "$int": "12345678901234567890"
+            }
+          },
+          "call_id": "call_1"
+        }
+      ],
+      "portable": false,
+      "note": "JSON.parse rounds an integer above 2**53 - 1; Python keeps it exact."
+    },
+    {
+      "id": "normalize_null_records_nothing",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": null
+      },
+      "expect": null
+    },
+    {
+      "id": "normalize_empty_list_is_a_value",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": []
+      },
+      "expect": []
+    },
+    {
+      "id": "normalize_exact_item",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "arguments": {
+              "q": "x"
+            },
+            "call_id": "c1"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {
+            "q": "x"
+          },
+          "call_id": "c1"
+        }
+      ]
+    },
+    {
+      "id": "normalize_extra_keys_dropped",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "arguments": {},
+            "call_id": "c1",
+            "type": "function",
+            "index": 0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "c1"
+        }
+      ]
+    },
+    {
+      "id": "normalize_arguments_missing",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_arguments_not_an_object",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "arguments": "{\"q\":1}"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_arguments_null",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "arguments": null,
+            "call_id": null
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_call_id_number_becomes_text",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "call_id": 7
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "7"
+        }
+      ]
+    },
+    {
+      "id": "normalize_item_without_name_dropped",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t"
+          },
+          {
+            "arguments": {}
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_item_name_empty_dropped",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": ""
+          },
+          {
+            "name": "t"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_item_not_an_object_dropped",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          "t",
+          {
+            "name": "t"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ]
+    },
+    {
+      "id": "normalize_nothing_readable_records_nothing",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "arguments": {}
+          },
+          5
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "normalize_not_a_list",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": {
+          "name": "t"
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "normalize_string",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": "t"
+      },
+      "expect": null
+    },
+    {
+      "id": "normalize_number",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": 1
+      },
+      "expect": null
+    },
+    {
+      "id": "normalize_call_id_true_becomes_text",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": [
+          {
+            "name": "t",
+            "call_id": true
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": "True"
+        }
+      ],
+      "portable": false,
+      "note": "str(True) is 'True' in Python; String(true) is 'true' in JavaScript."
+    },
+    {
+      "id": "normalize_tuple",
+      "fn": "normalize_requested_tool_calls",
+      "args": {
+        "value": {
+          "$tuple": [
+            {
+              "name": "t"
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "name": "t",
+          "arguments": {},
+          "call_id": null
+        }
+      ],
+      "portable": false,
+      "note": "JavaScript has no tuple."
+    }
+  ]
+}

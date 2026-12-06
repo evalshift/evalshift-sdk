@@ -1,0 +1,344 @@
+{
+  "family": "generation_config",
+  "sdk_version": "0.7.1",
+  "encoding": "js_json/1",
+  "messages": "reference",
+  "ordered": true,
+  "functions": {
+    "generation_keys": "list(evalshift.capture.generation.GENERATION_KEYS): the allow-list, in order.",
+    "sanitize_generation_config": "evalshift.capture.generation.sanitize_generation_config(config): the allow-listed, non-null entries in GENERATION_KEYS order, or null when none is left. Never raises."
+  },
+  "cases": [
+    {
+      "id": "generation_keys",
+      "fn": "generation_keys",
+      "args": {},
+      "expect": [
+        "temperature",
+        "top_p",
+        "response_mime_type",
+        "response_schema",
+        "response_format",
+        "max_output_tokens",
+        "max_tokens",
+        "tool_choice",
+        "parallel_tool_calls",
+        "tool_config"
+      ]
+    },
+    {
+      "id": "every_allowed_key",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": 1,
+          "top_p": 2,
+          "response_mime_type": 3,
+          "response_schema": 4,
+          "response_format": 5,
+          "max_output_tokens": 6,
+          "max_tokens": 7,
+          "tool_choice": 8,
+          "parallel_tool_calls": 9,
+          "tool_config": 10
+        }
+      },
+      "expect": {
+        "temperature": 1,
+        "top_p": 2,
+        "response_mime_type": 3,
+        "response_schema": 4,
+        "response_format": 5,
+        "max_output_tokens": 6,
+        "max_tokens": 7,
+        "tool_choice": 8,
+        "parallel_tool_calls": 9,
+        "tool_config": 10
+      }
+    },
+    {
+      "id": "output_follows_the_allow_list_order",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "max_tokens": 100,
+          "top_p": 1,
+          "temperature": 0
+        }
+      },
+      "expect": {
+        "temperature": 0,
+        "top_p": 1,
+        "max_tokens": 100
+      }
+    },
+    {
+      "id": "unknown_keys_dropped",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": 1,
+          "system_instruction": "secret",
+          "safety_settings": []
+        }
+      },
+      "expect": {
+        "temperature": 1
+      }
+    },
+    {
+      "id": "only_unknown_keys",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "system_instruction": "secret"
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "empty",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {}
+      },
+      "expect": null
+    },
+    {
+      "id": "null_values_dropped",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": null,
+          "max_tokens": 5
+        }
+      },
+      "expect": {
+        "max_tokens": 5
+      }
+    },
+    {
+      "id": "only_null_values",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": null
+        }
+      },
+      "expect": null
+    },
+    {
+      "id": "false_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "parallel_tool_calls": false
+        }
+      },
+      "expect": {
+        "parallel_tool_calls": false
+      }
+    },
+    {
+      "id": "zero_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": 0,
+          "max_tokens": 0
+        }
+      },
+      "expect": {
+        "temperature": 0,
+        "max_tokens": 0
+      }
+    },
+    {
+      "id": "empty_string_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "response_mime_type": ""
+        }
+      },
+      "expect": {
+        "response_mime_type": ""
+      }
+    },
+    {
+      "id": "empty_containers_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "response_schema": {},
+          "tool_choice": []
+        }
+      },
+      "expect": {
+        "response_schema": {},
+        "tool_choice": []
+      }
+    },
+    {
+      "id": "nested_object_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "x",
+              "strict": true
+            }
+          }
+        }
+      },
+      "expect": {
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "x",
+            "strict": true
+          }
+        }
+      }
+    },
+    {
+      "id": "nested_list_kept",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "tool_choice": [
+            {
+              "type": "function",
+              "name": "t"
+            },
+            null,
+            1,
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "tool_choice": [
+          {
+            "type": "function",
+            "name": "t"
+          },
+          null,
+          1,
+          "x"
+        ]
+      }
+    },
+    {
+      "id": "tool_choice_string",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "tool_choice": "auto"
+        }
+      },
+      "expect": {
+        "tool_choice": "auto"
+      }
+    },
+    {
+      "id": "fractional_values",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "temperature": {
+            "$float": "0.7"
+          },
+          "top_p": {
+            "$float": "0.95"
+          }
+        }
+      },
+      "expect": {
+        "temperature": {
+          "$float": "0.7"
+        },
+        "top_p": {
+          "$float": "0.95"
+        }
+      }
+    },
+    {
+      "id": "not_an_object_list",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": [
+          [
+            "temperature",
+            1
+          ]
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "not_an_object_string",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": "temperature"
+      },
+      "expect": null
+    },
+    {
+      "id": "not_an_object_null",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": null
+      },
+      "expect": null
+    },
+    {
+      "id": "not_an_object_number",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": 5
+      },
+      "expect": null
+    },
+    {
+      "id": "object_value_becomes_its_text",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "response_schema": {
+            "$opaque": "<class 'app.Answer'>"
+          }
+        }
+      },
+      "expect": {
+        "response_schema": "<class 'app.Answer'>"
+      },
+      "portable": false,
+      "note": "Python falls back to str(value). TypeScript defines its own text for a value JSON cannot hold."
+    },
+    {
+      "id": "tuple_becomes_a_list",
+      "fn": "sanitize_generation_config",
+      "args": {
+        "config": {
+          "tool_choice": {
+            "$tuple": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "tool_choice": [
+          "a",
+          "b"
+        ]
+      },
+      "portable": false,
+      "note": "JavaScript has no tuple."
+    }
+  ]
+}
