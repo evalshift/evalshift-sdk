@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Internal
+
+- **Conformance export for the TypeScript SDK.** `conformance/` holds fixture files and the test
+  list generated from the real implementation (`uv run python -m tests.conformance.export`), and a
+  test fails when they are stale. The installed package is unchanged.
+
 ## [0.7.1] - 2026-11-17
 
 ### Fixed
