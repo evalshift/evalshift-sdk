@@ -1,6 +1,6 @@
 {
   "sdk_version": "0.7.1",
-  "count": 786,
+  "count": 789,
   "tests": [
     "tests/adapters/test_anthropic.py::test_async_create_records",
     "tests/adapters/test_anthropic.py::test_async_stream_assembles_tool_use",
@@ -390,7 +390,10 @@
     "tests/test_config_env_defaults.py::test_env_max_captures_sentinel_disables_cap",
     "tests/test_config_env_defaults.py::test_env_negative_max_captures_treated_as_unlimited",
     "tests/test_config_env_defaults.py::test_env_sample_rate_malformed_falls_back",
+    "tests/test_config_env_defaults.py::test_env_sample_rate_off_captures_all",
     "tests/test_config_env_defaults.py::test_env_sample_rate_parsed",
+    "tests/test_config_env_defaults.py::test_env_zero_sample_rate_captures_nothing",
+    "tests/test_config_env_defaults.py::test_env_zero_ttl_disables_expiry",
     "tests/test_config_env_defaults.py::test_reset_config_rereads_env",
     "tests/test_config_sink_env.py::test_bad_grammar_is_recorded_at_reset_not_raised",
     "tests/test_config_sink_env.py::test_blank_new_name_falls_back_to_the_legacy_one",

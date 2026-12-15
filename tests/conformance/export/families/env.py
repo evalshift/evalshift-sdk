@@ -63,6 +63,11 @@ def env_optional_float(raw: str | None, default: float | None) -> float | None:
         return config._env_optional_float(_PROBE, default)
 
 
+def capture_ttl(raw: str | None) -> float | None:
+    with environ({config.CAPTURE_TTL_ENV: raw}):
+        return config._env_capture_ttl()
+
+
 def base_dir(base: str | None, env_dir: str | None) -> str:
     with environ({"EVALSHIFT_DIR": env_dir}):
         return resolve_base(base).as_posix()
@@ -103,6 +108,7 @@ _BOOL = [
     "none",
     "unlimited",
     " Off\n",
+    " FaLsE ",
     "false",
     "no",
     "",
@@ -187,8 +193,12 @@ def _label(raw: str | None) -> str:
             "means no cap."
         ),
         "env_optional_float": (
-            "evalshift.config._env_optional_float(name, default): EVALSHIFT_SAMPLE_RATE and "
-            "EVALSHIFT_CAPTURE_TTL; null means off."
+            "evalshift.config._env_optional_float(name, default): EVALSHIFT_SAMPLE_RATE; "
+            "zero samples no runs, null samples all runs."
+        ),
+        "capture_ttl": (
+            "evalshift.config._env_capture_ttl() with EVALSHIFT_CAPTURE_TTL set to raw; "
+            "zero disables age-based eviction."
         ),
         "base_dir": (
             "evalshift.sinks._paths.resolve_base(base) with EVALSHIFT_DIR set to env_dir, as a "
@@ -252,6 +262,10 @@ def build() -> list[Case]:
             raw="abc",
             default=0.5,
         )
+    )
+    cases.extend(
+        run(f"ttl_{_label(raw)}", "capture_ttl", capture_ttl, raw=raw)
+        for raw in [None, "0", "0.0", " -0.0 ", "3600", "0.5", "off", "abc"]
     )
     for case_id, base, env_dir in [
         ("default", None, None),

@@ -109,10 +109,11 @@ code change required (precedence: an explicit `configure(...)` call > env var > 
 | `EVALSHIFT_CAPTURE_LAYOUT` | conversation folders (flat if an evalshift CLI older than 1.6 is installed alongside) | `flat` writes every capture flat, as before 0.7.0; `conversation` writes conversation folders even beside an older CLI. |
 | `EVALSHIFT_DIR` | `.evalshift` | Capture root directory. |
 
-A malformed value falls back to the default (these knobs never crash capture). To restore fully unbounded
-capture: `EVALSHIFT_MAX_CAPTURES=0 EVALSHIFT_DEDUP=off`. Disable dedup with `off` (or `0`/`none`);
-`false`/`no` are not recognised and leave dedup on. `EVALSHIFT_SAMPLE_RATE=0` means sampling off
-(capture every run) — it is not the same as `configure(sample_rate=0.0)`, which captures nothing.
+A malformed value falls back to the default. Set `EVALSHIFT_MAX_CAPTURES=0 EVALSHIFT_DEDUP=off`
+for unbounded capture with deduplication disabled. Deduplication also accepts `false`, `no`, `0`,
+`none` or `unlimited` to disable it. Both `0` and `0.0` disable age-based eviction for
+`EVALSHIFT_CAPTURE_TTL` and capture no runs for `EVALSHIFT_SAMPLE_RATE`. Unset the sample rate
+or set it to `off` to capture every run.
 The same knobs are available in code via
 `configure(max_captures=..., dedup=..., capture_ttl=..., sample_rate=...)`.
 

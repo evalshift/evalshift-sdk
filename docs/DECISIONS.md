@@ -229,9 +229,11 @@ from the environment (no code change required):
   turns, and older ones are evicted whole.
 - **Env vars set the default** (read at `_Config` construction and re-read on `reset_config()`):
   `EVALSHIFT_MAX_CAPTURES`, `EVALSHIFT_CAPTURE_TTL`, `EVALSHIFT_DEDUP`, `EVALSHIFT_SAMPLE_RATE`.
-  For the numeric knobs, `0` / `none` / `unlimited` means **uncapped** (`None`); a malformed value
-  fails open to the built-in default (never crashes capture). Parsing lives in the `_env_*` helpers
-  in `config.py`.
+  For numeric knobs, `none`, `unlimited`, `off` or a blank value means **disabled** (`None`).
+  Zero disables a count cap or TTL, while a zero sampling probability captures no runs.
+  The float knobs treat `0` and `0.0` alike. Dedup accepts `false` and `no` as well as the
+  original `off`, `0`, `none` and `unlimited`. The `_env_*` helpers in `config.py` fall back to
+  the built-in default on malformed input.
 - **Precedence:** an explicit `configure(...)` call > env var > built-in default. `configure`'s
   merge semantics are unchanged, so in-code hosts keep full control.
 - **Escape hatch:** `EVALSHIFT_MAX_CAPTURES=0` (plus `EVALSHIFT_DEDUP=off` to also drop dedup)
