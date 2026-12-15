@@ -1,6 +1,6 @@
 {
   "sdk_version": "0.7.1",
-  "count": 785,
+  "count": 786,
   "tests": [
     "tests/adapters/test_anthropic.py::test_async_create_records",
     "tests/adapters/test_anthropic.py::test_async_stream_assembles_tool_use",
@@ -593,6 +593,7 @@
     "tests/test_redaction.py::test_does_not_mutate_input",
     "tests/test_redaction.py::test_idempotent",
     "tests/test_redaction.py::test_masks_bearer_token",
+    "tests/test_redaction.py::test_masks_complete_bearer_tokens_without_swallowing_delimiters",
     "tests/test_redaction.py::test_masks_email",
     "tests/test_redaction.py::test_masks_openai_key",
     "tests/test_redaction.py::test_non_strings_untouched",

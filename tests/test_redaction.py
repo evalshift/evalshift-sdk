@@ -24,6 +24,13 @@ def test_masks_bearer_token() -> None:
     assert "[REDACTED_KEY]" in out
 
 
+def test_masks_complete_bearer_tokens_without_swallowing_delimiters() -> None:
+    value = "Authorization: Bearer abc/def==, next (bearer +a~b._-9/=) tail"
+    masked = "Authorization: Bearer [REDACTED_KEY], next (Bearer [REDACTED_KEY]) tail"
+    assert default_redactor(value) == masked
+    assert default_redactor(masked) == masked
+
+
 def test_walks_nested_dict_and_list() -> None:
     payload = {"user": {"email": "a@b.com"}, "items": ["x@y.com", 1, None]}
     out = default_redactor(payload)

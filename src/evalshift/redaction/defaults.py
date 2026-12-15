@@ -17,7 +17,8 @@ from typing import Any
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _OPENAI_KEY = re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")
 _AWS_KEY = re.compile(r"\bAKIA[0-9A-Z]{16}\b")
-_BEARER = re.compile(r"\bBearer\s+[A-Za-z0-9._-]+", re.IGNORECASE)
+# Match the whole RFC 6750 §2.1 b64token, including any trailing padding.
+_BEARER = re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
 
 
 def _mask_string(text: str) -> str:

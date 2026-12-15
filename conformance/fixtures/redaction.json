@@ -161,12 +161,20 @@
       "expect": "TheBearer abc123"
     },
     {
-      "id": "mask_bearer_stops_at_other_characters",
+      "id": "mask_bearer_base64",
       "fn": "default_redactor",
       "args": {
         "value": "Bearer abc/def=="
       },
-      "expect": "Bearer [REDACTED_KEY]/def=="
+      "expect": "Bearer [REDACTED_KEY]"
+    },
+    {
+      "id": "mask_bearer_delimiters",
+      "fn": "default_redactor",
+      "args": {
+        "value": "Authorization: Bearer abc/def==, next (bearer +a~b._-9/=) tail"
+      },
+      "expect": "Authorization: Bearer [REDACTED_KEY], next (Bearer [REDACTED_KEY]) tail"
     },
     {
       "id": "mask_openai_key",

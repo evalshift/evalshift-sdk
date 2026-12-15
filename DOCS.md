@@ -748,7 +748,7 @@ def replay_fixture(case: dict) -> str: ...
 | Email addresses | `[REDACTED_EMAIL]` |
 | OpenAI-style keys (`sk-` + 16+ chars) | `[REDACTED_KEY]` |
 | AWS access keys (`AKIA` + 16 chars) | `[REDACTED_KEY]` |
-| `Bearer <token>` headers | `Bearer [REDACTED_KEY]` |
+| `Bearer <token>` headers, including `+`, `/`, `~` and trailing `=` padding | `Bearer [REDACTED_KEY]` |
 
 Those four patterns are all `redact=True` covers. Structured secrets — SSNs, account numbers, internal id formats — need a callable of your own:
 
