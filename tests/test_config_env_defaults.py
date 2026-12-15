@@ -57,7 +57,17 @@ def test_env_negative_max_captures_treated_as_unlimited(
 
 
 @pytest.mark.parametrize(
-    ("value", "expected"), [("off", False), ("0", False), ("1", True), ("yes", True)]
+    ("value", "expected"),
+    [
+        ("off", False),
+        ("0", False),
+        ("false", False),
+        (" No ", False),
+        ("none", False),
+        ("unlimited", False),
+        ("1", True),
+        ("yes", True),
+    ],
 )
 def test_env_dedup_parsed(value: str, expected: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("EVALSHIFT_DEDUP", value)
@@ -81,6 +91,30 @@ def test_env_capture_ttl_none_sentinel(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("EVALSHIFT_CAPTURE_TTL", "none")
     reset_config()
     assert cfg._CONFIG.capture_ttl is None
+
+
+@pytest.mark.parametrize("value", ["0", "0.0", " -0.0 "])
+def test_env_zero_ttl_disables_expiry(value: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EVALSHIFT_CAPTURE_TTL", value)
+    reset_config()
+    assert cfg._CONFIG.capture_ttl is None
+
+
+@pytest.mark.parametrize("value", ["0", "0.0", " -0.0 "])
+def test_env_zero_sample_rate_captures_nothing(value: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EVALSHIFT_SAMPLE_RATE", value)
+    reset_config()
+    assert cfg._CONFIG.sample_rate == 0.0
+    assert not cfg.should_capture_now()
+    assert not cfg.should_capture_now("conversation")
+
+
+@pytest.mark.parametrize("value", ["none", "off", "unlimited", ""])
+def test_env_sample_rate_off_captures_all(value: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EVALSHIFT_SAMPLE_RATE", value)
+    reset_config()
+    assert cfg._CONFIG.sample_rate is None
+    assert cfg.should_capture_now()
 
 
 def test_env_sample_rate_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
