@@ -238,7 +238,7 @@ Redactor (protocol, @runtime_checkable): __call__(value: Any) -> Any
 default_redactor(value: Any) -> Any
   Recursive; walks str/dict/list/tuple, returns copies (never mutates), other types pass
   through. Masks: emails -> "[REDACTED_EMAIL]"; sk- keys (16+ chars) and AKIA+16 AWS keys ->
-  "[REDACTED_KEY]"; "Bearer <token>" -> "Bearer [REDACTED_KEY]".
+  "[REDACTED_KEY]"; "Bearer <token>" -> "Bearer [REDACTED_KEY]" (includes +, /, ~ and trailing = padding).
 
 Sink (protocol, @runtime_checkable, import from evalshift.sinks): write(envelope: CaptureEnvelope) -> Path | None
   (CaptureEnvelope imports from evalshift.trace)

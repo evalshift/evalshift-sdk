@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Bearer token redaction.** The default redactor masks the full token, including `/`, `+`,
+  `~` and trailing `=` padding. Earlier versions could leave part of the token in a capture.
+
 ### Internal
 
 - **Conformance export for the TypeScript SDK.** `conformance/` holds fixture files and the test
