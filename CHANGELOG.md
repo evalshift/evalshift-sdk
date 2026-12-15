@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bearer token redaction.** The default redactor masks the full token, including `/`, `+`,
   `~` and trailing `=` padding. Earlier versions could leave part of the token in a capture.
 
+- **Capture settings from the environment.** `EVALSHIFT_DEDUP=false` and `no` now disable
+  deduplication. `EVALSHIFT_SAMPLE_RATE=0` now captures no runs, just like `0.0`. If you used
+  `0` to capture every run, switch to `off` or unset the variable. Both `0` and `0.0` for
+  `EVALSHIFT_CAPTURE_TTL` now disable expiry, preventing immediate eviction with `0.0`.
+
 ### Internal
 
 - **Conformance export for the TypeScript SDK.** `conformance/` holds fixture files and the test

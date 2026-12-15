@@ -571,11 +571,12 @@ configure(
 | `EVALSHIFT_CAPTURE_LAYOUT` | unset (conversation folders) | `flat` (any case, stripped) writes every capture flat, as before 0.7.0; `conversation` writes conversation folders even when an evalshift CLI older than 1.6 is installed in the same environment. Unset or any other value means conversation folders, unless such an older CLI is installed alongside: then the SDK writes flat and logs one warning per process. A `layout=` argument on `FileSink` / `ObjectStoreSink` wins over it. | **Live, at each write** (the installed-CLI check runs once per process) |
 | `EVALSHIFT_CAPTURE_STORE` | unset (local disk) | Ship captures to an object store you own: `s3://<bucket>/<prefix>`, `gs://<bucket>/<prefix>` or `az://<account>/<container>/<prefix>`. Needs the provider's client library (`pip install boto3` / `google-cloud-storage` / `azure-storage-blob azure-identity`). An unusable value — library missing, malformed URI — is recorded here and raised as `SinkConfigurationError` by the first `capture.*` decorator, client wrapper, LangChain handler or `configure()` call while `EVALSHIFT_CAPTURE` is on; the message names the variable, the scheme and the fix, never the value. With capture off nothing happens. `EVALSHIFT_SINK`, its 0.5.0 name, still works when this is unset. | At config construction |
 
-- For the numeric knobs, `0`, `none`, `unlimited`, or `off` means "no cap / disabled". Disable
-  `EVALSHIFT_DEDUP` with `off` (or `0`/`none`); `false`/`no` are not recognised and leave dedup on.
-- `EVALSHIFT_SAMPLE_RATE=0` means sampling off (capture every run), whereas
-  `configure(sample_rate=0.0)` captures nothing; to capture nothing via the env var, unset
-  `EVALSHIFT_CAPTURE` instead.
+- For numeric variables, `none`, `unlimited`, `off` or an empty string disables the corresponding
+  limit or sampling. A zero count cap (`EVALSHIFT_MAX_CAPTURES=0`) or zero TTL
+  (`EVALSHIFT_CAPTURE_TTL=0` or `0.0`) disables that limit.
+- `EVALSHIFT_SAMPLE_RATE=0` and `0.0` capture no runs, just like `configure(sample_rate=0.0)`.
+  To capture every run, leave the sample rate unset or set it to `off`.
+- Disable `EVALSHIFT_DEDUP` with `off`, `false`, `no`, `0`, `none` or `unlimited`.
 - **Precedence:** explicit `configure(...)` > environment variable > built-in default.
 - Malformed values for the hygiene knobs fail open to the default; `EVALSHIFT_CAPTURE_STORE` is the
   exception — an unusable value raises `SinkConfigurationError` at startup while capture is on

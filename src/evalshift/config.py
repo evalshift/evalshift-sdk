@@ -56,8 +56,11 @@ LEGACY_SINK_ENV = "EVALSHIFT_SINK"
 #: Values (case-insensitive, stripped) that count as "capture on". Everything else is off.
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 
-#: Values (case-insensitive, stripped) that explicitly mean "no cap / not set" for numeric knobs.
-_UNCAPPED = frozenset({"0", "none", "unlimited", "off"})
+#: Preserve the historical "none" and "unlimited" aliases for disabling dedup.
+_FALSY = frozenset({"0", "false", "no", "off", "none", "unlimited"})
+
+#: Parse zero as a number first. It disables a cap but is a real sampling probability.
+_NUMERIC_OFF = frozenset({"", "none", "unlimited", "off"})
 
 #: Sentinel for "argument not provided" so ``configure(...)`` can merge without clobbering.
 _UNSET: Any = object()
@@ -76,7 +79,7 @@ def _env_bool(name: str, default: bool) -> bool:
     raw = raw.strip().lower()
     if raw in _TRUTHY:
         return True
-    if raw in _UNCAPPED:
+    if raw in _FALSY:
         return False
     return default
 
@@ -87,7 +90,7 @@ def _env_optional_int(name: str, default: int | None) -> int | None:
     if raw is None:
         return default
     raw = raw.strip().lower()
-    if raw in _UNCAPPED or raw == "":
+    if raw in _NUMERIC_OFF:
         return None
     try:
         value = int(raw)
@@ -102,12 +105,18 @@ def _env_optional_float(name: str, default: float | None) -> float | None:
     if raw is None:
         return default
     raw = raw.strip().lower()
-    if raw in _UNCAPPED or raw == "":
+    if raw in _NUMERIC_OFF:
         return None
     try:
         return float(raw)
     except ValueError:
         return default
+
+
+def _env_capture_ttl() -> float | None:
+    """A zero TTL disables age-based eviction, whether spelled 0 or 0.0."""
+    ttl = _env_optional_float(CAPTURE_TTL_ENV, None)
+    return None if ttl == 0 else ttl
 
 
 class SinkConfigurationError(RuntimeError):
@@ -201,9 +210,7 @@ class _Config:
     max_captures: int | None = field(
         default_factory=lambda: _env_optional_int(MAX_CAPTURES_ENV, _DEFAULT_MAX_CAPTURES)
     )
-    capture_ttl: float | None = field(
-        default_factory=lambda: _env_optional_float(CAPTURE_TTL_ENV, None)
-    )
+    capture_ttl: float | None = field(default_factory=_env_capture_ttl)
     require_model_call: bool = False  # drop captures with no model_call span (opt-in gate)
 
     def __post_init__(self) -> None:
